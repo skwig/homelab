@@ -14,7 +14,7 @@ spec:
         spec:
           containers:
             - name: renovate
-              image: renovate/renovate:45.3
+              image: renovate/renovate:45.15
               args:
                 - skwig/homelab
               envFrom:
