@@ -13,7 +13,7 @@ data:
   services.yaml: |
     - Links:
       - OsrsPrices:
-            href: https://osrs-prices.homelab.skwig.party
+            href: https://osrs-prices.skwig.party
       - Vaultwarden:
             href: https://vaultwarden.skwig.party
             icon: vaultwarden.png
