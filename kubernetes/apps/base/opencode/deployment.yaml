@@ -27,7 +27,10 @@ spec:
               cp -L /etc/opencode/flake.nix /etc/opencode/flake.lock "$flake_dir/"
               exec nix --extra-experimental-features 'nix-command flakes' \
                 develop "path:$flake_dir" --no-write-lock-file \
-                --command opencode serve --hostname 0.0.0.0 --port 4096
+                --command bash -ec '
+                  cp -R --no-preserve=mode "$OPENCODE_DOTFILES_CONFIG/." "$HOME/.config/opencode/"
+                  exec opencode serve --hostname 0.0.0.0 --port 4096
+                '
           workingDir: /workspace
           env:
             - name: HOME
@@ -51,6 +54,8 @@ spec:
           volumeMounts:
             - name: workspace
               mountPath: /workspace
+            - name: config
+              mountPath: /workspace/.config/opencode
             - name: runtime
               mountPath: /etc/opencode
               readOnly: true
@@ -58,6 +63,8 @@ spec:
         - name: workspace
           persistentVolumeClaim:
             claimName: opencode-workspace
+        - name: config
+          emptyDir: {}
         - name: runtime
           configMap:
             name: opencode-runtime
