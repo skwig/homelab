@@ -1,0 +1,35 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wowf-prices-price-archive-projects-pvc
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Ti
+  volumeName: wowf-prices-price-archive-projects-pv
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: wowf-prices-price-archive-projects-pv
+spec:
+  accessModes:
+    - ReadWriteMany
+  capacity:
+    storage: 1Ti
+  persistentVolumeReclaimPolicy: Retain
+  mountOptions:
+    - noserverino
+    - dir_mode=0777
+    - file_mode=0777
+    - guest
+  csi:
+    driver: smb.csi.k8s.io
+    readOnly: false
+    volumeHandle: "//syn.nidus#WowfPrices/WowfPrices.PriceArchive.WebApi/app-data#Projects_Shared"
+    volumeAttributes:
+      source: //syn.nidus/Projects_Shared
+      subDir: /WowfPrices/WowfPrices.PriceArchive.WebApi/app-data/

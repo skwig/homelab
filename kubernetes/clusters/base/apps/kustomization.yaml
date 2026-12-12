@@ -17,3 +17,4 @@ resources:
   - todo.yaml
   - vaultwarden.yaml
   - windmill.yaml
+  - wowf-prices.yaml
