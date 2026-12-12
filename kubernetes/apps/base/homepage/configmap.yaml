@@ -24,7 +24,7 @@ data:
             href: https://jellyfin.skwig.party
             icon: jellyfin.png
       - Grafana:
-            href: https://grafana.homelab.skwig.party
+            href: https://grafana.skwig.party
             icon: grafana.png
       - Weave:
             href: https://weave.homelab.skwig.party
