@@ -45,17 +45,17 @@ spec:
         className: nginx
         annotations:
           cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
-          external-dns.kubernetes.io/hostname: wowf-prices.homelab.skwig.party
+          external-dns.kubernetes.io/hostname: wowf-prices.skwig.party
           external-dns.kubernetes.io/target: 192.168.100.47
         hosts:
-          - host: wowf-prices.homelab.skwig.party
+          - host: wowf-prices.skwig.party
             paths:
               - path: /
                 pathType: ImplementationSpecific
         tls:
           - secretName: wowf-prices-homelab-tls
             hosts:
-              - wowf-prices.homelab.skwig.party
+              - wowf-prices.skwig.party
       configMap:
         PriceArchiveApiOptions__BaseUri: http://wowf-prices-price-archive:8080
         OTEL_SERVICE_NAME: wowfprices-webapp
