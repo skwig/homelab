@@ -20,7 +20,7 @@ spec:
   chart:
     spec:
       chart: wowfprices
-      version: 1.0.0-f5254bb
+      version: 1.0.0-ff6d1f5
       sourceRef:
         kind: HelmRepository
         name: wowf-prices
