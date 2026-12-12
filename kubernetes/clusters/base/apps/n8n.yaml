@@ -22,5 +22,5 @@ spec:
     name: flux-system
 
   prune: true
-  deletionPolicy: Orphan
+  deletionPolicy: Delete
   wait: true
