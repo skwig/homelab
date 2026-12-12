@@ -27,6 +27,6 @@ data:
             href: https://grafana.skwig.party
             icon: grafana.png
       - Weave:
-            href: https://weave.homelab.skwig.party
+            href: https://weave.skwig.party
   settings.yaml: ""
   widgets.yaml: ""
