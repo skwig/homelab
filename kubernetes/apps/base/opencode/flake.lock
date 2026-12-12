@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "dotfiles": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797085843,
+        "narHash": "sha256-jGNQoRlA1gy3xSvsu7Ashf9PzXmQm9c9Y8dapZaJTPg=",
+        "owner": "skwig",
+        "repo": "dotfiles",
+        "rev": "05cecbea9c5e2c3aca3f11fbf774c0e13e4270ef",
+        "type": "github"
+      },
+      "original": {
+        "owner": "skwig",
+        "repo": "dotfiles",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1794890597,
@@ -18,6 +34,7 @@
     },
     "root": {
       "inputs": {
+        "dotfiles": "dotfiles",
         "nixpkgs": "nixpkgs"
       }
     }
