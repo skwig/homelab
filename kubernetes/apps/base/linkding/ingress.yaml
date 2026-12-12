@@ -7,12 +7,12 @@ metadata:
     app.kubernetes.io/name: linkding
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
-    external-dns.kubernetes.io/hostname: linkding.homelab.skwig.party
+    external-dns.kubernetes.io/hostname: linkding.skwig.party
     external-dns.kubernetes.io/target: 192.168.100.47
 spec:
   ingressClassName: nginx
   rules:
-    - host: linkding.homelab.skwig.party
+    - host: linkding.skwig.party
       http:
         paths:
           - path: /
@@ -25,4 +25,4 @@ spec:
   tls:
     - secretName: linkding-homelab-tls
       hosts:
-        - linkding.homelab.skwig.party
+        - linkding.skwig.party
