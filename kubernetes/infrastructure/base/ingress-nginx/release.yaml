@@ -27,7 +27,6 @@ spec:
   # https://github.com/kubernetes/ingress-nginx/tree/main/charts/ingress-nginx#values
   values:
     controller:
-      # Keep the Helm release and default nginx class available for rollback.
       replicaCount: 0
       admissionWebhooks:
         enabled: false
