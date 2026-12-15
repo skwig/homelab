@@ -5,10 +5,6 @@ metadata:
   name: infrastructure-traefik
   namespace: flux-system
 spec:
-  # The host-networked NGINX pod must release ports 80 and 443 first.
-  dependsOn:
-    - name: infrastructure-ingress-nginx
-
   interval: 1h
   retryInterval: 1m
   timeout: 5m
