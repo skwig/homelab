@@ -38,9 +38,17 @@ spec:
         enabled: false
       kubernetesIngressNGINX:
         enabled: true
+        # Match ingress-nginx's default and enforce proxy-body-size annotations.
+        proxyRequestBuffering: true
         publishService:
           enabled: false
-    # Preview via pod port-forward while ingress-nginx owns the node listeners.
-    hostNetwork: false
+    # A single node cannot run two Traefik pods with these host ports.
+    updateStrategy:
+      type: Recreate
+    ports:
+      web:
+        hostPort: 80
+      websecure:
+        hostPort: 443
     service:
       enabled: false

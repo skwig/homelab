@@ -27,12 +27,10 @@ spec:
   # https://github.com/kubernetes/ingress-nginx/tree/main/charts/ingress-nginx#values
   values:
     controller:
-      # Makes apps able to create ingresses without the ingress controller already running,
-      # mimicking behavior of different ingress controllers.
-      # Not ideal in nginx, but it's getting replaced soon anyway
+      # Keep the Helm release and default nginx class available for rollback.
+      replicaCount: 0
       admissionWebhooks:
-        failurePolicy: Ignore
-        timeoutSeconds: 2
+        enabled: false
       ingressClassResource:
         enabled: true
         name: nginx
