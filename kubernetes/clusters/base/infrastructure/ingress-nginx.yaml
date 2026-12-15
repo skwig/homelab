@@ -7,7 +7,6 @@ metadata:
 spec:
   dependsOn:
     - name: infrastructure-opentelemetry
-    - name: infrastructure-traefik
 
   interval: 1h
   retryInterval: 1m
