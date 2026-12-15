@@ -38,6 +38,8 @@ spec:
         enabled: false
       kubernetesIngressNGINX:
         enabled: true
+        # Match ingress-nginx's default and enforce proxy-body-size annotations.
+        proxyRequestBuffering: true
         publishService:
           enabled: false
     # Preview via pod port-forward while ingress-nginx owns the node listeners.
