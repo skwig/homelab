@@ -29,7 +29,7 @@ spec:
       dashboard: false
     ingressClass:
       name: traefik
-      isDefaultClass: false
+      isDefaultClass: true
     providers:
       kubernetesCRD:
         enabled: true
@@ -38,12 +38,6 @@ spec:
         enabled: true
         ingressClass: traefik
         publishedService:
-          enabled: false
-      kubernetesIngressNGINX:
-        enabled: true
-        # Match ingress-nginx's default and enforce proxy-body-size annotations.
-        proxyRequestBuffering: true
-        publishService:
           enabled: false
     # A single node cannot run two Traefik pods with these host ports.
     updateStrategy:
@@ -57,8 +51,6 @@ spec:
               to: websecure
               scheme: https
               permanent: true
-              # Keep compatibility HTTP routers ahead of the default redirect.
-              priority: 1
       websecure:
         hostPort: 443
         asDefault: true
