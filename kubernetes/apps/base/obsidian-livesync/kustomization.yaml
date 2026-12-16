@@ -4,4 +4,5 @@ namespace: obsidian-livesync
 resources:
   - namespace.yaml
   - release.yaml
+  - middleware.yaml
   - admin-credentials-secret.yaml
