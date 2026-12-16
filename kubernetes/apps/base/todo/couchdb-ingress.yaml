@@ -38,3 +38,12 @@ spec:
           port: 5984
   tls:
     secretName: todo-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-db
+spec:
+  replacePathRegex:
+    regex: '(?i)^/db(?:/|$)(.*)'
+    replacement: '/${1}'
