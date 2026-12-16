@@ -75,7 +75,7 @@ spec:
             - path: /external/immich-bind
               readOnly: true
       ingress:
-        web:
+        main:
           enabled: true
           className: traefik
           annotations:
