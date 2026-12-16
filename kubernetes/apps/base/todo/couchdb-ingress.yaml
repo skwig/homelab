@@ -9,23 +9,41 @@ metadata:
     cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
     external-dns.kubernetes.io/hostname: todo.skwig.party
     external-dns.kubernetes.io/target: 192.168.100.47
-    nginx.ingress.kubernetes.io/rewrite-target: /$2
-    nginx.ingress.kubernetes.io/proxy-hide-headers: WWW-Authenticate
-    nginx.ingress.kubernetes.io/use-regex: "true"
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   rules:
     - host: todo.skwig.party
-      http:
-        paths:
-          - path: /db(/|$)(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: todo-couchdb-svc-couchdb
-                port:
-                  number: 5984
   tls:
     - secretName: todo-tls
       hosts:
         - todo.skwig.party
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: todo-couchdb
+  annotations:
+    kubernetes.io/ingress.class: traefik
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`todo.skwig.party`) && PathRegexp(`(?i)^/db(?:/|$)`)
+      priority: 100
+      middlewares:
+        - name: strip-db
+      services:
+        - name: todo-couchdb-svc-couchdb
+          port: 5984
+  tls:
+    secretName: todo-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-db
+spec:
+  replacePathRegex:
+    regex: '(?i)^/db(?:/|$)(.*)'
+    replacement: '/${1}'
