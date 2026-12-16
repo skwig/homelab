@@ -10,6 +10,7 @@ metadata:
     external-dns.kubernetes.io/hostname: homelab.skwig.party
     external-dns.kubernetes.io/target: 192.168.100.47
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.middlewares: homepage-homepage-buffer@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:
