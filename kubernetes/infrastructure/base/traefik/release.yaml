@@ -22,20 +22,23 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: traefik
-  install:
-    crds: Skip
   upgrade:
-    crds: Skip
+    crds: CreateReplace
   values:
     api:
       dashboard: false
     ingressClass:
-      enabled: false
+      name: traefik
+      isDefaultClass: false
     providers:
       kubernetesCRD:
-        enabled: false
+        enabled: true
+        ingressClass: traefik
       kubernetesIngress:
-        enabled: false
+        enabled: true
+        ingressClass: traefik
+        publishedService:
+          enabled: false
       kubernetesIngressNGINX:
         enabled: true
         # Match ingress-nginx's default and enforce proxy-body-size annotations.
