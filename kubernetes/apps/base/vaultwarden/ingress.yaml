@@ -10,7 +10,7 @@ metadata:
     external-dns.kubernetes.io/hostname: vaultwarden.skwig.party
     external-dns.kubernetes.io/target: 192.168.100.47
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   rules:
     - host: vaultwarden.skwig.party
       http:
