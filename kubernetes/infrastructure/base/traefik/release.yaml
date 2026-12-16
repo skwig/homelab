@@ -51,7 +51,16 @@ spec:
     ports:
       web:
         hostPort: 80
+        http:
+          redirections:
+            entryPoint:
+              to: websecure
+              scheme: https
+              permanent: true
+              # Keep compatibility HTTP routers ahead of the default redirect.
+              priority: 1
       websecure:
         hostPort: 443
+        asDefault: true
     service:
       enabled: false
