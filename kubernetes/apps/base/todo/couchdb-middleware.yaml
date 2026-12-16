@@ -4,6 +4,6 @@ kind: Middleware
 metadata:
   name: strip-db
 spec:
-  stripPrefix:
-    prefixes:
-      - /db
+  replacePathRegex:
+    regex: '(?i)^/db(?:/|$)(.*)'
+    replacement: '/${1}'
