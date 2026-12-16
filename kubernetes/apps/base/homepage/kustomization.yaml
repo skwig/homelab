@@ -8,6 +8,5 @@ resources:
   - configmap.yaml
   - service.yaml
   - ingress.yaml
-  - middlewares.yaml
-  - redirect.yaml
+  - middleware.yaml
   - opentelemetry.yaml
