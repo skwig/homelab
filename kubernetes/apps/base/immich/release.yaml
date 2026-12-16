@@ -20,6 +20,11 @@ spec:
   chartRef:
     kind: OCIRepository
     name: immich
+  # https://github.com/immich-app/immich-charts/issues/428
+  install:
+    disableSchemaValidation: true
+  upgrade:
+    disableSchemaValidation: true
   # https://artifacthub.io/packages/helm/immich/immich?modal=values
   values:
     immich:
