@@ -46,12 +46,12 @@ spec:
         require_valid_user: true
     ingress:
       enabled: true
-      className: nginx
+      className: traefik
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
         external-dns.kubernetes.io/hostname: obsidian.skwig.party,obsidian.homelab.skwig.party
         external-dns.kubernetes.io/target: 192.168.100.47
-        nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+        traefik.ingress.kubernetes.io/router.middlewares: obsidian-livesync-upload-limit@kubernetescrd
       tls:
         - secretName: obsidian-homelab-tls
           hosts:
