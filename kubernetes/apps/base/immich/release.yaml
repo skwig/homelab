@@ -72,12 +72,12 @@ spec:
       ingress:
         main:
           enabled: true
-          className: nginx
+          className: traefik
           annotations:
             cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
             external-dns.kubernetes.io/hostname: immich.skwig.party
             external-dns.kubernetes.io/target: 192.168.100.47
-            nginx.ingress.kubernetes.io/proxy-body-size: "0"
+            nginx.ingress.kubernetes.io/proxy-body-size: null
           hosts:
             - host: immich.skwig.party
               paths:
