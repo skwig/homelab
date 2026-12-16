@@ -9,17 +9,22 @@ metadata:
     cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
     external-dns.kubernetes.io/hostname: todo.skwig.party
     external-dns.kubernetes.io/target: 192.168.100.47
-    nginx.ingress.kubernetes.io/rewrite-target: /$2
-    nginx.ingress.kubernetes.io/proxy-hide-headers: WWW-Authenticate
-    nginx.ingress.kubernetes.io/use-regex: "true"
+    traefik.ingress.kubernetes.io/router.middlewares: todo-strip-db@kubernetescrd
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   rules:
     - host: todo.skwig.party
       http:
         paths:
-          - path: /db(/|$)(.*)
-            pathType: ImplementationSpecific
+          - path: /db
+            pathType: Exact
+            backend:
+              service:
+                name: todo-couchdb-svc-couchdb
+                port:
+                  number: 5984
+          - path: /db/
+            pathType: Prefix
             backend:
               service:
                 name: todo-couchdb-svc-couchdb
