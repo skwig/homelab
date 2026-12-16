@@ -29,7 +29,7 @@ spec:
       enableDLNA: false
     ingress:
       enabled: true
-      className: nginx
+      className: traefik
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
         external-dns.kubernetes.io/hostname: jellyfin.skwig.party,jellyfin.homelab.skwig.party
