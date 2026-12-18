@@ -3,5 +3,3 @@ kind: Kustomization
 resources:
   - ../base
   - flux-system
-  - metallb.yaml
-  - traefik.yaml

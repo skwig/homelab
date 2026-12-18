@@ -3,7 +3,6 @@ kind: Kustomization
 resources:
   - ../base
   - flux-system
-  - traefik.yaml
 patches:
   # Switch from git to locally copied oci
   - target:
@@ -499,6 +498,36 @@ patches:
       - op: add
         path: /spec/suspend
         value: true
+
+  # Kind does not use the homelab LAN address pool.
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      version: v1
+      kind: Kustomization
+      name: infrastructure-metallb(-configs)?
+    patch: |-
+      - op: add
+        path: /spec/suspend
+        value: true
+
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      version: v1
+      kind: Kustomization
+      name: infrastructure-traefik
+    patch: |-
+      - op: add
+        path: /spec/patches/-
+        value:
+          target:
+            group: helm.toolkit.fluxcd.io
+            kind: HelmRelease
+            name: traefik
+          patch: |-
+            - op: replace
+              path: /spec/values/service
+              value:
+                enabled: false
 
   # Use fake & hardcoded secrets
   - target:

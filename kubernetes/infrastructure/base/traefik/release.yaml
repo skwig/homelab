@@ -55,4 +55,8 @@ spec:
         hostPort: 443
         asDefault: true
     service:
-      enabled: false
+      enabled: true
+      annotations:
+        metallb.io/address-pool: ingress
+      spec:
+        type: LoadBalancer
