@@ -34,6 +34,8 @@ Disk: 1000 GiB
 Disposable cluster with [Kind](https://kind.sigs.k8s.io/), Flux, and a local OCI registry.
 Reconciles `kubernetes/clusters/dev` from a snapshot of the current working tree, including uncommitted and untracked non-ignored files.
 
+Production-ready configuration lives in the shared base. The dev cluster inherits the same base as production and uses patches in [`kubernetes/clusters/dev/kustomization.yaml`](kubernetes/clusters/dev/kustomization.yaml) to replace production dependencies with local equivalents or disable components that don't work in Kind. Keep dev-specific changes in that overlay so production behavior stays unchanged.
+
 See `just dev` for commands.
 
 Runtime files live at `kind.dev.yaml`, `compose.dev.yaml`, and `dev.just`. The default state directory is `$XDG_CACHE_HOME/homelab-dev`.
