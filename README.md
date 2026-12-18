@@ -34,7 +34,7 @@ Disk: 1000 GiB
 Disposable cluster with [Kind](https://kind.sigs.k8s.io/), Flux, and a local OCI registry.
 Reconciles `kubernetes/clusters/dev` from a snapshot of the current working tree, including uncommitted and untracked non-ignored files.
 
-Production-ready configuration lives in `base`; the [dev overlay](kubernetes/clusters/dev/kustomization.yaml) patches or disables anything that doesn't work in Kind.
+Dev uses the same cluster base as production and applies its patches in the [dev overlay](kubernetes/clusters/dev/kustomization.yaml), leaving production behavior unchanged.
 
 See `just dev` for commands.
 
