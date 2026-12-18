@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - ../base
   - flux-system
+  - traefik.yaml
 patches:
   # Switch from git to locally copied oci
   - target:

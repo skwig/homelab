@@ -20,5 +20,4 @@ resources:
   - opentelemetry-configs.yaml
   - renovate.yaml
   - tempo.yaml
-  - traefik.yaml
   - weave.yaml
