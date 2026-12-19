@@ -38,7 +38,7 @@ spec:
         enabled: true
         ingressClass: traefik
         publishedService:
-          enabled: false
+          enabled: true
     # A single node cannot run two Traefik pods with these host ports.
     updateStrategy:
       type: Recreate

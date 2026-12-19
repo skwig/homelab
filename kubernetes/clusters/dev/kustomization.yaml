@@ -530,6 +530,9 @@ patches:
               path: /spec/values/service
               value:
                 enabled: false
+            - op: replace
+              path: /spec/values/providers/kubernetesIngress/publishedService/enabled
+              value: false
 
   # Use fake & hardcoded secrets
   - target:
