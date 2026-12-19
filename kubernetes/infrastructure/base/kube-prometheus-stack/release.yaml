@@ -18,7 +18,7 @@ spec:
   chart:
     spec:
       chart: kube-prometheus-stack
-      version: 92.22.0
+      version: 96.8.2
       sourceRef:
         kind: HelmRepository
         name: prometheus-community
@@ -27,6 +27,8 @@ spec:
     - name: tempo
   install:
     createNamespace: true
+  upgrade:
+    crds: CreateReplace
   # https://github.com/prometheus-community/helm-charts/blob/main/charts/kube-prometheus-stack/values.yaml
   values:
     prometheus:
