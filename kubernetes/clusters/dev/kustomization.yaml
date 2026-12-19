@@ -533,6 +533,27 @@ patches:
             - op: replace
               path: /spec/values/providers/kubernetesIngress/publishedService/enabled
               value: false
+            - op: add
+              path: /spec/values/ports/web/hostPort
+              value: 80
+            - op: add
+              path: /spec/values/ports/websecure/hostPort
+              value: 443
+            - op: add
+              path: /spec/values/updateStrategy
+              value:
+                type: Recreate
+      - op: add
+        path: /spec/patches/-
+        value:
+          patch: |-
+            apiVersion: v1
+            kind: Namespace
+            metadata:
+              name: traefik
+              labels:
+                # Pod Security Baseline disallows the Kind host ports.
+                pod-security.kubernetes.io/enforce: privileged
 
   # Use fake & hardcoded secrets
   - target:

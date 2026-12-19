@@ -39,12 +39,8 @@ spec:
         ingressClass: traefik
         publishedService:
           enabled: true
-    # A single node cannot run two Traefik pods with these host ports.
-    updateStrategy:
-      type: Recreate
     ports:
       web:
-        hostPort: 80
         http:
           redirections:
             entryPoint:
@@ -52,7 +48,6 @@ spec:
               scheme: https
               permanent: true
       websecure:
-        hostPort: 443
         asDefault: true
     service:
       enabled: true
