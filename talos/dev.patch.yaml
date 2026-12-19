@@ -1,0 +1,10 @@
+machine:
+  kubelet:
+    extraConfig:
+      mergeDefaultEvictionSettings: true
+      evictionHard:
+        # Docker shares the host filesystem, where percentages can reserve hundreds of GiB.
+        nodefs.available: "3Gi"
+        imagefs.available: "3Gi"
+cluster:
+  allowSchedulingOnControlPlanes: true
