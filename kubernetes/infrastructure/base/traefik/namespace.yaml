@@ -3,6 +3,3 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: traefik
-  labels:
-    # Pod Security Baseline disallows the HTTP and HTTPS host ports.
-    pod-security.kubernetes.io/enforce: privileged
