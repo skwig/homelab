@@ -27,6 +27,8 @@ spec:
     - name: tempo
   install:
     createNamespace: true
+  upgrade:
+    crds: CreateReplace
   # https://github.com/prometheus-community/helm-charts/blob/main/charts/kube-prometheus-stack/values.yaml
   values:
     prometheus:
