@@ -15,6 +15,8 @@ spec:
   releaseName: tempo
   targetNamespace: monitoring
   interval: 10m
+  # Allow time for the NFS volume mount and the initial trace-block scan.
+  timeout: 20m
   chart:
     spec:
       chart: tempo
@@ -26,6 +28,13 @@ spec:
     createNamespace: true
   # https://github.com/grafana-community/helm-charts/blob/main/charts/tempo/values.yaml
   values:
+    tempo:
+      # /ready returns 503 during the NFS scan. Check the listener for liveness
+      # so Tempo can finish scanning before the readiness probe admits traffic.
+      livenessProbe:
+        httpGet: null
+        tcpSocket:
+          port: 3200
     persistence:
       enabled: true
       storageClassName: nfs-share-retain
