@@ -516,6 +516,8 @@ patches:
       kind: Kustomization
       name: infrastructure-traefik
     patch: |-
+      - op: remove
+        path: /spec/dependsOn
       - op: add
         path: /spec/patches/-
         value:

@@ -7,12 +7,16 @@ metadata:
 spec:
   dependsOn:
     - name: infrastructure-metallb
+
   interval: 1h
   retryInterval: 1m
   timeout: 5m
+
   path: ./kubernetes/infrastructure/base/metallb-configs
+
   sourceRef:
     kind: GitRepository
     name: flux-system
+
   prune: true
   wait: true
