@@ -37,7 +37,6 @@
           kubernetes-helm
           kubectl
           kubectl-cnpg
-          kind
         ];
       in
       {

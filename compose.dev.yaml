@@ -7,7 +7,7 @@ services:
     volumes:
       - registry-data:/var/lib/registry
     networks:
-      kind:
+      talos:
         aliases:
           - dev-registry
 
@@ -20,7 +20,7 @@ services:
     volumes:
       - nfs-data:/exports
     networks:
-      kind:
+      talos:
         aliases:
           - dev-nfs
 
@@ -36,7 +36,7 @@ services:
     volumes:
       - smb-data:/share
     networks:
-      kind:
+      talos:
         aliases:
           - dev-smb
 
@@ -56,7 +56,7 @@ services:
       - s3-data:/data/s3
       - s3-iam:/data/iam
     networks:
-      kind:
+      talos:
         aliases:
           - dev-s3
 
@@ -68,6 +68,6 @@ volumes:
   s3-iam:
 
 networks:
-  kind:
+  talos:
     external: true
-    name: kind
+    name: homelab-dev

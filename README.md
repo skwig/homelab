@@ -31,14 +31,14 @@ Disk: 1000 GiB
 
 ## Dev env
 
-Disposable cluster with [Kind](https://kind.sigs.k8s.io/), Flux, and a local OCI registry.
+Disposable cluster with [Talos](https://www.talos.dev/) on Docker, Flux, and a local OCI registry.
 Reconciles `kubernetes/clusters/dev` from a snapshot of the current working tree, including uncommitted and untracked non-ignored files.
 
 Dev uses the same cluster base as production and applies its patches in the [dev overlay](kubernetes/clusters/dev/kustomization.yaml), leaving production behavior unchanged.
 
 See `just dev` for commands.
 
-Runtime files live at `kind.dev.yaml`, `compose.dev.yaml`, and `dev.just`. The default state directory is `$XDG_CACHE_HOME/homelab-dev`.
+The state directory is `$XDG_CACHE_HOME/homelab-dev`.
 
 ## Storage classes
 
