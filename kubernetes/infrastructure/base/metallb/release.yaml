@@ -23,6 +23,9 @@ spec:
         name: metallb
   values:
     speaker:
+      # Talos excludes our only node from external load balancers.
+      # Remove this override when adding a second node: https://github.com/skwig/homelab/issues/301
+      ignoreExcludeLB: true
       frr:
         enabled: false
     frrk8s:
