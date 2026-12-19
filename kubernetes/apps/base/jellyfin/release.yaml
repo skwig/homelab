@@ -33,7 +33,6 @@ spec:
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
         external-dns.kubernetes.io/hostname: jellyfin.skwig.party,jellyfin.homelab.skwig.party
-        external-dns.kubernetes.io/target: 192.168.100.47
       hosts:
         - host: jellyfin.skwig.party
           paths:
