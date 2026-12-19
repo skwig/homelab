@@ -43,7 +43,6 @@ spec:
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
         external-dns.kubernetes.io/hostname: todo.skwig.party
-        external-dns.kubernetes.io/target: 192.168.100.47
       hosts:
         - host: todo.skwig.party
           paths:
