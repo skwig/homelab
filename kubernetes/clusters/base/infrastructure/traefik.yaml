@@ -5,6 +5,9 @@ metadata:
   name: infrastructure-traefik
   namespace: flux-system
 spec:
+  dependsOn:
+    - name: infrastructure-metallb-configs
+
   interval: 1h
   retryInterval: 1m
   timeout: 5m
