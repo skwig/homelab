@@ -1,7 +1,7 @@
 alias fmt := format
 alias f := format
 
-mod dev
+mod dev 'dev.just'
 mod iac 'iac/iac.just'
 
 format:
