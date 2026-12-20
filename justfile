@@ -2,6 +2,7 @@ alias fmt := format
 alias f := format
 
 mod dev
+mod iac
 
 format:
     treefmt --no-cache .

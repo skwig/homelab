@@ -1,6 +1,7 @@
 **/.terraform/*
 *.tfstate
 *.tfstate.*
+/iac/homelab.tfplan
 
 talos/secrets.yaml
 talos/controlplane.yaml
