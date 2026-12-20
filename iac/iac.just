@@ -1,7 +1,4 @@
 set default-list := true
-set working-directory := "iac"
-
-export ARM_RESOURCE_PROVIDER_REGISTRATIONS := "none"
 
 plan:
     tofu init -input=false -lockfile=readonly

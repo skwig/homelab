@@ -2,7 +2,7 @@ alias fmt := format
 alias f := format
 
 mod dev
-mod iac
+mod iac 'iac/iac.just'
 
 format:
     treefmt --no-cache .
