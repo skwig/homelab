@@ -37,12 +37,13 @@ resource "azurerm_resource_group" "homelab_resource_group" {
 }
 
 resource "azurerm_storage_account" "homelab_storage_account" {
-  name                     = "skwighomelabsteuwprd"
-  resource_group_name      = azurerm_resource_group.homelab_resource_group.name
-  location                 = azurerm_resource_group.homelab_resource_group.location
-  account_kind             = "StorageV2"
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
+  name                            = "skwighomelabsteuwprd"
+  resource_group_name             = azurerm_resource_group.homelab_resource_group.name
+  location                        = azurerm_resource_group.homelab_resource_group.location
+  account_kind                    = "StorageV2"
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
+  allow_nested_items_to_be_public = true
 }
 
 resource "azurerm_storage_container" "homelab_container_iac" {
@@ -64,12 +65,12 @@ resource "azuread_service_principal_password" "homelab" {
 }
 
 resource "azurerm_key_vault" "homelab_key_vault" {
-  name                      = "skwig-homelab-kv-euw-prd"
-  location                  = azurerm_resource_group.homelab_resource_group.location
-  resource_group_name       = azurerm_resource_group.homelab_resource_group.name
-  tenant_id                 = local.tenant_id
-  sku_name                  = "standard"
-  enable_rbac_authorization = true
+  name                       = "skwig-homelab-kv-euw-prd"
+  location                   = azurerm_resource_group.homelab_resource_group.location
+  resource_group_name        = azurerm_resource_group.homelab_resource_group.name
+  tenant_id                  = local.tenant_id
+  sku_name                   = "standard"
+  rbac_authorization_enabled = true
 }
 
 resource "azurerm_key_vault_key" "homelab_sops_key" {
