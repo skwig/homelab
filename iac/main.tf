@@ -43,7 +43,7 @@ resource "azurerm_storage_account" "homelab_storage_account" {
   account_kind                    = "StorageV2"
   account_tier                    = "Standard"
   account_replication_type        = "LRS"
-  allow_nested_items_to_be_public = true
+  allow_nested_items_to_be_public = false
 }
 
 resource "azurerm_storage_container" "homelab_container_iac" {
