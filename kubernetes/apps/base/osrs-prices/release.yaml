@@ -20,7 +20,7 @@ spec:
   chart:
     spec:
       chart: osrsprices
-      version: 1.0.0-047787a
+      version: 1.0.0-246f348
       sourceRef:
         kind: HelmRepository
         name: osrs-prices
@@ -49,20 +49,19 @@ spec:
         - name: ghcr-credentials-secret
       ingress:
         enabled: true
-        className: nginx
+        className: traefik
         annotations:
           cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
-          external-dns.kubernetes.io/hostname: osrs-prices.homelab.skwig.party
-          external-dns.kubernetes.io/target: 192.168.100.47
+          external-dns.kubernetes.io/hostname: osrs-prices.skwig.party
         hosts:
-          - host: osrs-prices.homelab.skwig.party
+          - host: osrs-prices.skwig.party
             paths:
               - path: /
                 pathType: ImplementationSpecific
         tls:
           - secretName: osrs-prices-homelab-tls
             hosts:
-              - osrs-prices.homelab.skwig.party
+              - osrs-prices.skwig.party
       volumes:
         - name: runelite
           persistentVolumeClaim:

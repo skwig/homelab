@@ -29,12 +29,15 @@ spec:
       enableDLNA: false
     ingress:
       enabled: true
-      className: nginx
+      className: traefik
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
-        external-dns.kubernetes.io/hostname: jellyfin.homelab.skwig.party
-        external-dns.kubernetes.io/target: 192.168.100.47
+        external-dns.kubernetes.io/hostname: jellyfin.skwig.party,jellyfin.homelab.skwig.party
       hosts:
+        - host: jellyfin.skwig.party
+          paths:
+            - path: /
+              pathType: ImplementationSpecific
         - host: jellyfin.homelab.skwig.party
           paths:
             - path: /
@@ -42,6 +45,7 @@ spec:
       tls:
         - secretName: jellyfin-homelab-tls
           hosts:
+            - jellyfin.skwig.party
             - jellyfin.homelab.skwig.party
     persistence:
       config:

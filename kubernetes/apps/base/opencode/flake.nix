@@ -3,10 +3,14 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    dotfiles = {
+      url = "github:skwig/dotfiles";
+      flake = false;
+    };
   };
 
   outputs =
-    { nixpkgs, ... }:
+    { nixpkgs, dotfiles, ... }:
     let
       systems = [
         "x86_64-linux"
@@ -18,6 +22,8 @@
     {
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
+          OPENCODE_DOTFILES_CONFIG = "${dotfiles}/opencode";
+
           packages = with pkgs; [
             opencode
             git

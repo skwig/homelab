@@ -8,15 +8,14 @@ metadata:
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
     external-dns.kubernetes.io/hostname: homelab.skwig.party
-    external-dns.kubernetes.io/target: 192.168.100.47
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   rules:
     - host: homelab.skwig.party
       http:
         paths:
           - path: /
-            pathType: ImplementationSpecific
+            pathType: Prefix
             backend:
               service:
                 name: homepage

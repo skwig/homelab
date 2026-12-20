@@ -1,0 +1,57 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: traefik
+spec:
+  interval: 6h
+  url: https://traefik.github.io/charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: traefik
+spec:
+  releaseName: traefik
+  targetNamespace: traefik
+  interval: 10m
+  chart:
+    spec:
+      chart: traefik
+      version: 43.3.1
+      sourceRef:
+        kind: HelmRepository
+        name: traefik
+  upgrade:
+    crds: CreateReplace
+  values:
+    api:
+      dashboard: false
+    ingressClass:
+      name: traefik
+      isDefaultClass: true
+    providers:
+      kubernetesCRD:
+        enabled: true
+        ingressClass: traefik
+      kubernetesIngress:
+        enabled: true
+        ingressClass: traefik
+        publishedService:
+          enabled: true
+    ports:
+      web:
+        http:
+          redirections:
+            entryPoint:
+              to: websecure
+              scheme: https
+              permanent: true
+      websecure:
+        asDefault: true
+    service:
+      enabled: true
+      annotations:
+        metallb.io/address-pool: ingress
+      spec:
+        type: LoadBalancer

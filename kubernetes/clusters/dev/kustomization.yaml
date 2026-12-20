@@ -499,6 +499,62 @@ patches:
         path: /spec/suspend
         value: true
 
+  # The dev Docker network does not use the homelab LAN address pool.
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      version: v1
+      kind: Kustomization
+      name: infrastructure-metallb(-configs)?
+    patch: |-
+      - op: add
+        path: /spec/suspend
+        value: true
+
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      version: v1
+      kind: Kustomization
+      name: infrastructure-traefik
+    patch: |-
+      - op: remove
+        path: /spec/dependsOn
+      - op: add
+        path: /spec/patches/-
+        value:
+          target:
+            group: helm.toolkit.fluxcd.io
+            kind: HelmRelease
+            name: traefik
+          patch: |-
+            - op: replace
+              path: /spec/values/service
+              value:
+                enabled: false
+            - op: replace
+              path: /spec/values/providers/kubernetesIngress/publishedService/enabled
+              value: false
+            - op: add
+              path: /spec/values/ports/web/hostPort
+              value: 80
+            - op: add
+              path: /spec/values/ports/websecure/hostPort
+              value: 443
+            - op: add
+              path: /spec/values/updateStrategy
+              value:
+                type: Recreate
+      - op: add
+        path: /spec/patches/-
+        value:
+          patch: |-
+            apiVersion: v1
+            kind: Namespace
+            metadata:
+              name: traefik
+              labels:
+                # Pod Security Baseline disallows the Kind host ports.
+                pod-security.kubernetes.io/enforce: privileged
+
   # Use fake & hardcoded secrets
   - target:
       group: kustomize.toolkit.fluxcd.io

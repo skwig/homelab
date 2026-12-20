@@ -13,20 +13,20 @@ data:
   services.yaml: |
     - Links:
       - OsrsPrices:
-            href: https://osrs-prices.homelab.skwig.party
+            href: https://osrs-prices.skwig.party
       - Vaultwarden:
             href: https://vaultwarden.skwig.party
             icon: vaultwarden.png
       - Linkding:
-            href: https://linkding.homelab.skwig.party
+            href: https://linkding.skwig.party
             icon: linkding.png
       - Jellyfin:
-            href: https://jellyfin.homelab.skwig.party
+            href: https://jellyfin.skwig.party
             icon: jellyfin.png
       - Grafana:
-            href: https://grafana.homelab.skwig.party
+            href: https://grafana.skwig.party
             icon: grafana.png
       - Weave:
-            href: https://weave.homelab.skwig.party
+            href: https://weave.skwig.party
   settings.yaml: ""
   widgets.yaml: ""

@@ -36,7 +36,7 @@
           kustomize
           kubernetes-helm
           kubectl
-          kind
+          kubectl-cnpg
         ];
       in
       {

@@ -8,6 +8,7 @@ spec:
   dependsOn:
     - name: infrastructure-external-secrets-configs
     - name: infrastructure-csi-driver-smb
+    - name: infrastructure-traefik
 
   interval: 1h
   retryInterval: 1m

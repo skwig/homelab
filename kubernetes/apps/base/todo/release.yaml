@@ -39,11 +39,10 @@ spec:
       - name: ghcr-credentials-secret
     ingress:
       enabled: true
-      className: nginx
+      className: traefik
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
         external-dns.kubernetes.io/hostname: todo.skwig.party
-        external-dns.kubernetes.io/target: 192.168.100.47
       hosts:
         - host: todo.skwig.party
           paths:

@@ -34,17 +34,16 @@ spec:
       username: admin
     ingress:
       enabled: true
-      className: nginx
+      className: traefik
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
-        external-dns.kubernetes.io/hostname: weave.homelab.skwig.party
-        external-dns.kubernetes.io/target: 192.168.100.47
+        external-dns.kubernetes.io/hostname: weave.skwig.party
       tls:
         - secretName: weave-homelab-tls
           hosts:
-            - weave.homelab.skwig.party
+            - weave.skwig.party
       hosts:
-        - host: weave.homelab.skwig.party
+        - host: weave.skwig.party
           paths:
             - path: /
               pathType: ImplementationSpecific

@@ -18,7 +18,7 @@ spec:
   chart:
     spec:
       chart: kube-prometheus-stack
-      version: 92.22.0
+      version: 96.8.2
       sourceRef:
         kind: HelmRepository
         name: prometheus-community
@@ -27,6 +27,8 @@ spec:
     - name: tempo
   install:
     createNamespace: true
+  upgrade:
+    crds: CreateReplace
   # https://github.com/prometheus-community/helm-charts/blob/main/charts/kube-prometheus-stack/values.yaml
   values:
     prometheus:
@@ -56,16 +58,16 @@ spec:
       enabled: true
       ingress:
         enabled: true
+        ingressClassName: traefik
         annotations:
           cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
-          external-dns.kubernetes.io/hostname: grafana.homelab.skwig.party
-          external-dns.kubernetes.io/target: 192.168.100.47
+          external-dns.kubernetes.io/hostname: grafana.skwig.party
         tls:
           - secretName: grafana-homelab-tls
             hosts:
-              - grafana.homelab.skwig.party
+              - grafana.skwig.party
         hosts:
-          - grafana.homelab.skwig.party
+          - grafana.skwig.party
         paths:
           - /
       additionalDataSources:

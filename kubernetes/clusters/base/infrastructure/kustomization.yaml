@@ -11,14 +11,16 @@ resources:
   - external-secrets.yaml
   - external-secrets-configs.yaml
   - glauth.yaml
-  - ingress-nginx.yaml
   - kube-prometheus-stack.yaml
   - local-path-provisioner.yaml
   - loki.yaml
+  - metallb.yaml
+  - metallb-configs.yaml
   - metrics-server.yaml
   - monitoring-namespace.yaml
   - opentelemetry.yaml
   - opentelemetry-configs.yaml
   - renovate.yaml
   - tempo.yaml
+  - traefik.yaml
   - weave.yaml

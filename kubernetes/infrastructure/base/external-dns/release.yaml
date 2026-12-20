@@ -25,7 +25,7 @@ spec:
   install:
     createNamespace: true
   values:
-    policy: upsert-only
+    policy: sync
     extraArgs:
       - --publish-host-ip
     provider:
