@@ -15,7 +15,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: opencode
-          image: nixos/nix:2.36.0
+          image: nixos/nix:2.36.1
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
