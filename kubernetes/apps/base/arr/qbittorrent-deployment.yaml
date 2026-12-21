@@ -30,7 +30,8 @@ spec:
             - -ec
             - |
               config=/config/qBittorrent/qBittorrent.conf
-              if [ -s "$config" ]; then
+              # qBittorrent restores its settings from a nonempty recovery file.
+              if [ -s "$config" ] || [ -s /config/qBittorrent/qBittorrent_new.conf ]; then
                 exit 0
               fi
 
@@ -38,7 +39,7 @@ spec:
               # Atomically replace an empty legacy subPath mountpoint.
               temp_file=$(mktemp /config/qBittorrent/.qBittorrent.conf.XXXXXX)
               trap 'rm -f "$temp_file"' EXIT
-              cp /defaults/qBittorrent.conf "$temp_file"
+              sed '/^\[Preferences\]$/r /credentials/webui.conf' /defaults/qBittorrent.conf > "$temp_file"
               chown 1000:1000 /config/qBittorrent "$temp_file"
               mv "$temp_file" "$config"
           volumeMounts:
@@ -46,6 +47,9 @@ spec:
               name: qbittorrent-config-storage
             - mountPath: /defaults
               name: qbittorrent-config
+              readOnly: true
+            - mountPath: /credentials
+              name: qbittorrent-admin
               readOnly: true
       containers:
         - name: qbittorrent
@@ -81,6 +85,13 @@ spec:
         - name: qbittorrent-config
           configMap:
             name: qbittorrent-config
+        - name: qbittorrent-admin
+          secret:
+            secretName: qbittorrent-admin
+            defaultMode: 0400
+            items:
+              - key: webui.conf
+                path: webui.conf
         - name: qbittorrent-downloads
           persistentVolumeClaim:
             claimName: qbittorrent-downloads

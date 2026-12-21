@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: arr
 resources:
   - namespace.yaml
+  - qbittorrent-admin-secret.yaml
   - qbittorrent-deployment.yaml
   - qbittorrent-ingress.yaml
   - qbittorrent-service.yaml
