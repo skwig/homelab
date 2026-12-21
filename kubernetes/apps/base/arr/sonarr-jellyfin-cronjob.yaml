@@ -1,0 +1,61 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sonarr-jellyfin
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 180
+      backoffLimit: 2
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: provision
+              image: python:3.14-alpine
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              command:
+                - python
+                - /scripts/sonarr-jellyfin-provision.py
+                - /sonarr/config.xml
+              env:
+                - name: SONARR_URL
+                  value: http://sonarr:8989
+                - name: JELLYFIN_HOST
+                  value: jellyfin.jellyfin.svc.cluster.local
+                - name: JELLYFIN_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: sonarr-jellyfin
+                      key: apiKey
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: sonarr-config
+                  mountPath: /sonarr
+                  readOnly: true
+          volumes:
+            - name: scripts
+              configMap:
+                name: sonarr-jellyfin-provision
+            - name: sonarr-config
+              persistentVolumeClaim:
+                claimName: sonarr-config
+                readOnly: true
