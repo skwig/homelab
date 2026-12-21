@@ -21,26 +21,22 @@ spec:
         - name: seed-config
           image: lscr.io/linuxserver/qbittorrent:5.2.4
           securityContext:
-            # The previous read-only config mount can leave its parent directory owned by root.
-            runAsUser: 0
-            runAsGroup: 0
+            runAsUser: 1000
+            runAsGroup: 1000
             allowPrivilegeEscalation: false
           command:
             - /bin/sh
             - -ec
             - |
               config=/config/qBittorrent/qBittorrent.conf
-              # qBittorrent restores its settings from a nonempty recovery file.
-              if [ -s "$config" ] || [ -s /config/qBittorrent/qBittorrent_new.conf ]; then
+              if [ -s "$config" ]; then
                 exit 0
               fi
 
               mkdir -p /config/qBittorrent
-              # Atomically replace an empty file left by the read-only config mount.
-              temp_file=$(mktemp /config/qBittorrent/.qBittorrent.conf.XXXXXX)
+              temp_file=$(mktemp "$config.XXXXXX")
               trap 'rm -f "$temp_file"' EXIT
               sed '/^\[Preferences\]$/r /credentials/webui.conf' /defaults/qBittorrent.conf > "$temp_file"
-              chown 1000:1000 /config/qBittorrent "$temp_file"
               mv "$temp_file" "$config"
           volumeMounts:
             - mountPath: /config
@@ -88,7 +84,7 @@ spec:
         - name: qbittorrent-admin
           secret:
             secretName: qbittorrent-admin
-            defaultMode: 0400
+            defaultMode: 0440
             items:
               - key: webui.conf
                 path: webui.conf
