@@ -8,6 +8,7 @@ spec:
   dependsOn:
     - name: infrastructure-local-path-provisioner
     - name: infrastructure-csi-driver-nfs
+    - name: infrastructure-external-secrets-configs
 
   interval: 1h
   retryInterval: 1m

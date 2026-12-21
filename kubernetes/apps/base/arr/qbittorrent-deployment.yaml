@@ -17,6 +17,36 @@ spec:
     spec:
       securityContext:
         fsGroup: 1000
+      initContainers:
+        - name: seed-config
+          image: lscr.io/linuxserver/qbittorrent:5.2.4
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              config=/config/qBittorrent/qBittorrent.conf
+              if [ -s "$config" ]; then
+                exit 0
+              fi
+
+              mkdir -p /config/qBittorrent
+              temp_file=$(mktemp "$config.XXXXXX")
+              trap 'rm -f "$temp_file"' EXIT
+              sed '/^\[Preferences\]$/r /credentials/webui.conf' /defaults/qBittorrent.conf > "$temp_file"
+              mv "$temp_file" "$config"
+          volumeMounts:
+            - mountPath: /config
+              name: qbittorrent-config-storage
+            - mountPath: /defaults
+              name: qbittorrent-config
+              readOnly: true
+            - mountPath: /credentials
+              name: qbittorrent-admin
+              readOnly: true
       containers:
         - name: qbittorrent
           image: lscr.io/linuxserver/qbittorrent:5.2.4
@@ -42,10 +72,6 @@ spec:
           volumeMounts:
             - mountPath: /config
               name: qbittorrent-config-storage
-            - mountPath: /config/qBittorrent/qBittorrent.conf
-              name: qbittorrent-config
-              readOnly: true
-              subPath: qBittorrent.conf
             - mountPath: /downloads
               name: qbittorrent-downloads
       volumes:
@@ -55,6 +81,13 @@ spec:
         - name: qbittorrent-config
           configMap:
             name: qbittorrent-config
+        - name: qbittorrent-admin
+          secret:
+            secretName: qbittorrent-admin
+            defaultMode: 0440
+            items:
+              - key: webui.conf
+                path: webui.conf
         - name: qbittorrent-downloads
           persistentVolumeClaim:
             claimName: qbittorrent-downloads

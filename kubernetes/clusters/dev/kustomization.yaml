@@ -73,6 +73,24 @@ patches:
             - op: replace
               path: /spec/csi/volumeAttributes/share
               value: /
+      - op: add
+        path: /spec/patches/-
+        value:
+          target:
+            group: external-secrets.io
+            kind: ExternalSecret
+            name: qbittorrent-admin
+          patch: |-
+            - op: replace
+              path: /spec/data
+              value:
+                - secretKey: username
+                  remoteRef:
+                    key: qbittorrent-admin-username
+            - op: replace
+              path: /spec/target/template/data/webui.conf
+              value: |
+                WebUI\Username={{ .username }}
 
   # Use docker compose SMB
   - target:
@@ -627,6 +645,8 @@ patches:
                       value: dev
                     - key: porkbun-secret-key
                       value: dev
+                    - key: qbittorrent-admin-username
+                      value: admin
                     - key: renovate-github-token
                       value: dev
                     - key: smb-share-password
