@@ -87,6 +87,10 @@ patches:
                 - secretKey: username
                   remoteRef:
                     key: qbittorrent-admin-username
+            - op: replace
+              path: /spec/target/template/data/webui.conf
+              value: |
+                WebUI\Username={{ .username }}
 
   # Use docker compose SMB
   - target:

@@ -21,7 +21,7 @@ spec:
         - name: seed-config
           image: lscr.io/linuxserver/qbittorrent:5.2.4
           securityContext:
-            # A legacy subPath mountpoint may be in a root-owned directory.
+            # The previous read-only config mount can leave its parent directory owned by root.
             runAsUser: 0
             runAsGroup: 0
             allowPrivilegeEscalation: false
@@ -36,7 +36,7 @@ spec:
               fi
 
               mkdir -p /config/qBittorrent
-              # Atomically replace an empty legacy subPath mountpoint.
+              # Atomically replace an empty file left by the read-only config mount.
               temp_file=$(mktemp /config/qBittorrent/.qBittorrent.conf.XXXXXX)
               trap 'rm -f "$temp_file"' EXIT
               sed '/^\[Preferences\]$/r /credentials/webui.conf' /defaults/qBittorrent.conf > "$temp_file"
