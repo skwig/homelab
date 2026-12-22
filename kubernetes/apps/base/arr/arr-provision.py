@@ -11,6 +11,7 @@ from urllib.request import Request, urlopen
 SONARR_URL = "http://sonarr.arr.svc.cluster.local:8989"
 PROWLARR_URL = "http://prowlarr.arr.svc.cluster.local:9696"
 SERIES_ROOT = "/downloads/Series"
+AUDIO_PROFILE_LANGUAGES = {"SK": "Slovak", "CZ": "Czech"}
 
 
 def request(base_url, key, method, path, body=None):
@@ -124,6 +125,69 @@ def configure_sonarr(sonarr, qbit_key, jellyfin_key):
     )
 
 
+def matching_audio_format(resource, condition):
+    if not resource or resource["includeCustomFormatWhenRenaming"] or len(resource["specifications"]) != 1:
+        return False
+    saved = resource["specifications"][0]
+    return (
+        all(saved[key] == value for key, value in condition.items() if key != "fields")
+        and {field["name"]: field["value"] for field in saved["fields"]}
+        == {field["name"]: field["value"] for field in condition["fields"]}
+    )
+
+
+def configure_audio_profiles(sonarr):
+    if not AUDIO_PROFILE_LANGUAGES:
+        return
+    languages = {language["name"]: language["id"] for language in sonarr("GET", "/language")}
+    profiles = {profile["name"]: profile for profile in sonarr("GET", "/qualityprofile")}
+    base = profiles.get("HD-1080p")
+    if base is None or not set(AUDIO_PROFILE_LANGUAGES.values()) <= languages.keys():
+        raise RuntimeError("Sonarr is missing HD-1080p or a configured audio language")
+
+    formats = {item["name"]: item for item in sonarr("GET", "/customformat")}
+    for label, language in AUDIO_PROFILE_LANGUAGES.items():
+        name = f"{label} Audio"
+        condition = {
+            "name": language,
+            "implementation": "LanguageSpecification",
+            "negate": False,
+            "required": True,
+            "fields": [
+                {"name": "value", "value": languages[language]},
+                {"name": "exceptLanguage", "value": False},
+            ],
+        }
+        existing = formats.get(name)
+        if not matching_audio_format(existing, condition):
+            resource = (existing or {}) | {
+                "name": name,
+                "includeCustomFormatWhenRenaming": False,
+                "specifications": [condition],
+            }
+            save_provider(sonarr, "/customformat", resource)
+
+    # Sonarr requires every custom format to appear in each profile.
+    formats = sonarr("GET", "/customformat")
+    for label in AUDIO_PROFILE_LANGUAGES:
+        audio_format = f"{label} Audio"
+        name = f"HD-1080p ({label})"
+        settings = {key: value for key, value in base.items() if key not in {"id", "formatItems"}}
+        settings.update(name=name, minFormatScore=100, cutoffFormatScore=100)
+        scores = [
+            {"format": item["id"], "name": item["name"], "score": 100 if item["name"] == audio_format else 0}
+            for item in formats
+        ]
+        existing = profiles.get(name)
+        if existing and all(existing.get(key) == value for key, value in settings.items()) and (
+            {item["format"]: item["score"] for item in existing["formatItems"]}
+            == {item["format"]: item["score"] for item in scores}
+        ):
+            continue
+        resource = (existing or {}) | settings | {"formatItems": scores}
+        save_provider(sonarr, "/qualityprofile", resource)
+
+
 def read_indexers(raw):
     document = json.loads(raw)
     if not isinstance(document, dict) or not isinstance(document.get("indexers"), list):
@@ -220,6 +284,7 @@ def main():
         syncLevel="fullSync", check_saved_key=True,
     )
     configure_indexers(prowlarr, entries)
+    configure_audio_profiles(sonarr)
     print("Sonarr and Prowlarr configuration is current")
 
 
