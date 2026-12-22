@@ -1,0 +1,27 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: seerr
+  labels:
+    app.kubernetes.io/name: seerr
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer-production
+    external-dns.kubernetes.io/hostname: seerr.skwig.party
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: seerr.skwig.party
+      http:
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: seerr
+                port:
+                  name: http
+  tls:
+    - secretName: seerr-skwig-party-tls
+      hosts:
+        - seerr.skwig.party

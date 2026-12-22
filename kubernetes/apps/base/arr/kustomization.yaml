@@ -19,6 +19,7 @@ resources:
   - prowlarr-pvc.yaml
   - seerr-deployment.yaml
   - seerr-service.yaml
+  - seerr-ingress.yaml
   - seerr-pvc.yaml
   - seerr-bootstrap-secret.yaml
   - seerr-bootstrap-job.yaml
