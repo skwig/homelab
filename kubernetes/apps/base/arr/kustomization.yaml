@@ -12,7 +12,8 @@ resources:
   - sonarr-service.yaml
   - sonarr-pvc.yaml
   - sonarr-jellyfin-secret.yaml
-  - sonarr-jellyfin-cronjob.yaml
+  - arr-provision-cronjob.yaml
+  - arr-provision-secret.yaml
   - prowlarr-deployment.yaml
   - prowlarr-service.yaml
   - prowlarr-pvc.yaml
@@ -21,6 +22,9 @@ configMapGenerator:
   - name: qbittorrent-config
     files:
       - qBittorrent.conf
-  - name: sonarr-jellyfin-provision
+  - name: arr-auth-script
     files:
-      - sonarr-jellyfin-provision.py
+      - arr-auth.py
+  - name: arr-provision-script
+    files:
+      - arr-provision.py

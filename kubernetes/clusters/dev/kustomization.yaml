@@ -97,7 +97,7 @@ patches:
           target:
             group: batch
             kind: CronJob
-            name: sonarr-jellyfin
+            name: arr-provision
           patch: |-
             - op: add
               path: /spec/suspend
@@ -658,6 +658,8 @@ patches:
                       value: dev
                     - key: qbittorrent-admin-username
                       value: admin
+                    - key: prowlarr-indexers
+                      value: '{"indexers":[]}'
                     - key: renovate-github-token
                       value: dev
                     - key: smb-share-password
@@ -665,6 +667,8 @@ patches:
                     - key: smb-share-username
                       value: dev
                     - key: sonarr-jellyfin-api-key
+                      value: dev
+                    - key: sonarr-qbittorrent-api-key
                       value: dev
                     - key: tailscale-auth-key
                       value: dev
