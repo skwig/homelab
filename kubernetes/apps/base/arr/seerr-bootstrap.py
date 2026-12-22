@@ -10,6 +10,7 @@ from urllib.request import Request, urlopen
 
 SEERR_URL = "http://seerr.arr.svc.cluster.local:5055/api/v1"
 JELLYFIN_HOST = "jellyfin.jellyfin.svc.cluster.local"
+JELLYFIN_LIBRARY = "Shows"
 SONARR_HOST = "sonarr.arr.svc.cluster.local"
 SERIES_ROOT = "/downloads/Series"
 QUALITY_PROFILE = "HD-1080p"
@@ -67,10 +68,11 @@ def bootstrap(api, seerr_config, sonarr_config, get_password):
         raise RuntimeError("Seerr is already connected to a different Jellyfin server")
     api("POST", "/settings/jellyfin", {"externalHostname": "https://jellyfin.skwig.party"}, key=seerr_key)
     libraries = api("POST", "/settings/jellyfin/library/sync", key=seerr_key)
-    if sum(library["name"] == "Series" for library in libraries) != 1:
-        raise RuntimeError("Could not identify one Jellyfin library named Series")
+    shows = [library for library in libraries if library["name"] == JELLYFIN_LIBRARY and library["type"] == "show"]
+    if len(shows) != 1:
+        raise RuntimeError(f"Could not identify one Jellyfin TV library named {JELLYFIN_LIBRARY}")
     for library in libraries:
-        enabled = library["name"] == "Series"
+        enabled = library["id"] == shows[0]["id"]
         if library["enabled"] != enabled:
             library_id = quote(str(library["id"]), safe="")
             api("PUT", f"/settings/jellyfin/library/{library_id}", {"enabled": enabled}, key=seerr_key)
@@ -108,7 +110,7 @@ def bootstrap(api, seerr_config, sonarr_config, get_password):
 
     api("POST", "/settings/main", {"localLogin": False, "defaultPermissions": 0}, key=seerr_key)
     api("POST", "/settings/initialize", key=seerr_key)
-    print("Initialized Seerr with the Jellyfin Series library and Sonarr automatic search")
+    print("Initialized Seerr with the Jellyfin Shows library and Sonarr automatic search")
 
 
 if __name__ == "__main__":
