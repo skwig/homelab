@@ -30,11 +30,12 @@ def configure_connection(base_url, sonarr_key, jellyfin_host, jellyfin_key):
         raise RuntimeError("The name Jellyfin is already used by another Sonarr connection")
 
     if connection is None:
-        schema = sonarr_request(base_url, sonarr_key, "GET", "/schema")
-        connection = next((item for item in schema if item["implementation"] == "MediaBrowser"), None)
-        if connection is None:
-            raise RuntimeError("Sonarr did not advertise its Emby/Jellyfin connection")
-        connection["name"] = "Jellyfin"
+        connection = {
+            "name": "Jellyfin",
+            "implementation": "MediaBrowser",
+            "configContract": "MediaBrowserSettings",
+            "tags": [],
+        }
 
     settings = {
         "host": jellyfin_host,
@@ -47,10 +48,9 @@ def configure_connection(base_url, sonarr_key, jellyfin_host, jellyfin_key):
         "mapFrom": "/downloads/Series",
         "mapTo": "/media/Series",
     }
-    fields = {field["name"]: field for field in connection["fields"]}
-    for name, value in settings.items():
-        fields[name]["value"] = value
-    connection.update(onDownload=True, onUpgrade=True)
+    fields = {field["name"]: field for field in connection.get("fields", [])}
+    fields.update({name: {"name": name, "value": value} for name, value in settings.items()})
+    connection.update(fields=list(fields.values()), onDownload=True, onUpgrade=True)
 
     # Sonarr masks API keys on GET and validates changed settings before saving.
     if connection_id := connection.get("id"):
