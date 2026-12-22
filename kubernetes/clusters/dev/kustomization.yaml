@@ -103,6 +103,32 @@ patches:
               path: /spec/suspend
               value: true
 
+  # Production Jellyfin credentials are not used in dev
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      version: v1
+      kind: Kustomization
+      name: app-arr
+    patch: |-
+      - op: add
+        path: /spec/patches/-
+        value:
+          patch: |-
+            $patch: delete
+            apiVersion: batch/v1
+            kind: Job
+            metadata:
+              name: seerr-bootstrap
+      - op: add
+        path: /spec/patches/-
+        value:
+          patch: |-
+            $patch: delete
+            apiVersion: external-secrets.io/v1
+            kind: ExternalSecret
+            metadata:
+              name: seerr-bootstrap
+
   # Use docker compose SMB
   - target:
       group: kustomize.toolkit.fluxcd.io

@@ -20,6 +20,8 @@ resources:
   - seerr-deployment.yaml
   - seerr-service.yaml
   - seerr-pvc.yaml
+  - seerr-bootstrap-secret.yaml
+  - seerr-bootstrap-job.yaml
 
 configMapGenerator:
   - name: qbittorrent-config
@@ -31,3 +33,6 @@ configMapGenerator:
   - name: arr-provision-script
     files:
       - arr-provision.py
+  - name: seerr-bootstrap-script
+    files:
+      - seerr-bootstrap.py
