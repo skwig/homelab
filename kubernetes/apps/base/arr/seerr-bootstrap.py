@@ -14,6 +14,12 @@ JELLYFIN_LIBRARY = "Shows"
 SONARR_HOST = "sonarr.arr.svc.cluster.local"
 SERIES_ROOT = "/downloads/Series"
 QUALITY_PROFILE = "HD-1080p"
+SERIES_REQUESTER = "skwig"
+
+# Seerr's permission flags.
+ADMIN = 2
+AUTO_APPROVE_SERIES = 512
+REQUEST_SERIES = 524288
 
 
 def request(method, path, body=None, key=None):
@@ -34,6 +40,40 @@ def request(method, path, body=None, key=None):
     except (URLError, TimeoutError):
         raise RuntimeError("Could not reach Seerr") from None
     return json.loads(data) if data else None
+
+
+def seerr_api_key(config):
+    key = json.loads(config.read_text())["main"]["apiKey"]
+    if not key:
+        raise RuntimeError("The Seerr API key is missing")
+    return key
+
+
+def grant_series_requests(api, key):
+    owner = api("GET", "/user/1", key=key)
+    if (owner.get("jellyfinUsername") or "").casefold() != "root" or not owner["permissions"] & ADMIN:
+        raise RuntimeError("Seerr's root owner is missing its administrator access")
+
+    users = api("GET", "/settings/jellyfin/users", key=key)
+    matches = [user for user in users if user["username"].casefold() == SERIES_REQUESTER]
+    if len(matches) != 1:
+        raise RuntimeError("Could not identify the configured Jellyfin requester")
+
+    jellyfin_id = matches[0]["id"]
+    search = f"/user?q={quote(SERIES_REQUESTER, safe='')}"
+    imported = api("GET", search, key=key)["results"]
+    requester = next((user for user in imported if user.get("jellyfinUserId") == jellyfin_id), None)
+    if requester is None:
+        api("POST", "/user/import-from-jellyfin", {"jellyfinUserIds": [jellyfin_id]}, key=key)
+        imported = api("GET", search, key=key)["results"]
+        requester = next((user for user in imported if user.get("jellyfinUserId") == jellyfin_id), None)
+    if requester is None or requester["id"] == 1:
+        raise RuntimeError("Could not resolve the imported requester without changing the owner")
+
+    permissions = REQUEST_SERIES | AUTO_APPROVE_SERIES
+    if requester["permissions"] != permissions:
+        api("POST", f'/user/{requester["id"]}/settings/permissions', {"permissions": permissions}, key=key)
+    print("Series request permissions are current")
 
 
 def bootstrap(api, seerr_config, sonarr_config, get_password):
@@ -58,10 +98,10 @@ def bootstrap(api, seerr_config, sonarr_config, get_password):
     elif status["mediaServerType"] != 2:
         raise RuntimeError("Seerr is already connected to a different media server type")
 
-    seerr_key = json.loads(seerr_config.read_text())["main"]["apiKey"]
+    seerr_key = seerr_api_key(seerr_config)
     sonarr_key = ET.parse(sonarr_config).findtext("ApiKey")
-    if not seerr_key or not sonarr_key:
-        raise RuntimeError("A required Seerr or Sonarr API key is missing")
+    if not sonarr_key:
+        raise RuntimeError("The Sonarr API key is missing")
 
     jellyfin = api("GET", "/settings/jellyfin", key=seerr_key)
     if jellyfin["ip"] != JELLYFIN_HOST:
@@ -115,10 +155,12 @@ def bootstrap(api, seerr_config, sonarr_config, get_password):
 
 if __name__ == "__main__":
     try:
+        seerr_config = Path("/seerr/settings.json")
         bootstrap(
-            request, Path("/seerr/settings.json"), Path("/sonarr/config.xml"),
+            request, seerr_config, Path("/sonarr/config.xml"),
             lambda: os.environ["JELLYFIN_ROOT_PASSWORD"],
         )
+        grant_series_requests(request, seerr_api_key(seerr_config))
     except RuntimeError as error:
         sys.exit(str(error))
     except (OSError, ET.ParseError, KeyError, ValueError):
