@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: sonarr-jellyfin
+  name: arr-provision
 spec:
   schedule: "*/15 * * * *"
   concurrencyPolicy: Forbid
@@ -20,6 +20,7 @@ spec:
             runAsNonRoot: true
             runAsUser: 1000
             runAsGroup: 1000
+            fsGroup: 1000
             seccompProfile:
               type: RuntimeDefault
           containers:
@@ -32,18 +33,18 @@ spec:
                     - ALL
               command:
                 - python
-                - /scripts/sonarr-jellyfin-provision.py
-                - /sonarr/config.xml
+                - /scripts/arr-provision.py
               env:
-                - name: SONARR_URL
-                  value: http://sonarr:8989
-                - name: JELLYFIN_HOST
-                  value: jellyfin.jellyfin.svc.cluster.local
                 - name: JELLYFIN_API_KEY
                   valueFrom:
                     secretKeyRef:
                       name: sonarr-jellyfin
                       key: apiKey
+                - name: QBITTORRENT_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: arr-provision
+                      key: qbittorrentApiKey
               volumeMounts:
                 - name: scripts
                   mountPath: /scripts
@@ -51,11 +52,28 @@ spec:
                 - name: sonarr-config
                   mountPath: /sonarr
                   readOnly: true
+                - name: prowlarr-config
+                  mountPath: /prowlarr
+                  readOnly: true
+                - name: credentials
+                  mountPath: /credentials
+                  readOnly: true
           volumes:
             - name: scripts
               configMap:
-                name: sonarr-jellyfin-provision
+                name: arr-provision-script
             - name: sonarr-config
               persistentVolumeClaim:
                 claimName: sonarr-config
                 readOnly: true
+            - name: prowlarr-config
+              persistentVolumeClaim:
+                claimName: prowlarr-config
+                readOnly: true
+            - name: credentials
+              secret:
+                secretName: arr-provision
+                defaultMode: 0440
+                items:
+                  - key: indexers.json
+                    path: indexers.json
