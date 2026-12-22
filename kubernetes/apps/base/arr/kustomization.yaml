@@ -17,6 +17,9 @@ resources:
   - prowlarr-deployment.yaml
   - prowlarr-service.yaml
   - prowlarr-pvc.yaml
+  - seerr-deployment.yaml
+  - seerr-service.yaml
+  - seerr-pvc.yaml
 
 configMapGenerator:
   - name: qbittorrent-config
