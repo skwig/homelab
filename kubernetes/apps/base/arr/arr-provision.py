@@ -194,32 +194,41 @@ def read_indexers(raw):
         raise RuntimeError("The indexer secret must contain an indexers array")
     entries = document["indexers"]
     names = set()
-    definitions = set()
+    selectors = set()
     for entry in entries:
         if (
             not isinstance(entry, dict)
             or not isinstance(entry.get("name"), str)
             or not entry["name"].strip()
-            or not isinstance(entry.get("definition"), str)
-            or not entry["definition"].strip()
             or not isinstance(entry.get("enabled"), bool)
             or not isinstance(entry.get("fields"), dict)
             or "definitionFile" in entry["fields"]
         ):
             raise RuntimeError("An indexer entry has missing or invalid fields")
+        selector_keys = entry.keys() & {"definition", "implementation"}
+        if len(selector_keys) != 1:
+            raise RuntimeError("An indexer entry must set exactly one of definition or implementation")
+        key, = selector_keys
+        value = entry[key]
+        if not isinstance(value, str) or not value.strip():
+            raise RuntimeError("An indexer selector must be a non-empty string")
+        selector = (key, value)
         name = entry["name"].casefold()
-        if name in names or entry["definition"] in definitions:
-            raise RuntimeError("The indexer secret contains duplicate names or definitions")
+        if name in names or selector in selectors:
+            raise RuntimeError("The indexer secret contains duplicate names or selectors")
         names.add(name)
-        definitions.add(entry["definition"])
+        selectors.add(selector)
     return entries
 
 
-def definition_file(resource):
-    return next(
+def indexer_selector(resource):
+    definition = next(
         (field.get("value") for field in resource.get("fields") or [] if field["name"] == "definitionFile"),
         None,
     )
+    if definition is not None:
+        return "definition", definition
+    return "implementation", resource.get("implementation")
 
 
 def configure_indexers(prowlarr, entries):
@@ -227,12 +236,14 @@ def configure_indexers(prowlarr, entries):
     schemas = None
     profile_id = None
     for position, entry in enumerate(entries, start=1):
-        same_definition = [item for item in current if definition_file(item) == entry["definition"]]
-        matches = [item for item in same_definition if item["name"].casefold() == entry["name"].casefold()]
+        key = "definition" if "definition" in entry else "implementation"
+        selector = (key, entry[key])
+        same_provider = [item for item in current if indexer_selector(item) == selector]
+        matches = [item for item in same_provider if item["name"].casefold() == entry["name"].casefold()]
         if len(matches) > 1 or any(
             item["name"].casefold() == entry["name"].casefold() and item not in matches
             for item in current
-        ) or (same_definition and not matches):
+        ) or (same_provider and not matches):
             raise RuntimeError(f"Conflicting indexer at entry {position}")
         if matches:
             resource = matches[0]
@@ -240,11 +251,11 @@ def configure_indexers(prowlarr, entries):
             if schemas is None:
                 schemas = prowlarr("GET", "/indexer/schema")
             resource = next(
-                (item for item in schemas if definition_file(item) == entry["definition"]),
+                (item for item in schemas if indexer_selector(item) == selector),
                 None,
             )
             if resource is None:
-                raise RuntimeError(f"Unknown indexer definition at entry {position}")
+                raise RuntimeError(f"Unknown indexer {key} at entry {position}")
             if profile_id is None:
                 profile_id = next(
                     (profile["id"] for profile in prowlarr("GET", "/appprofile") if profile["name"] == "Standard"),
