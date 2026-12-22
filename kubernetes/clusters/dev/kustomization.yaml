@@ -91,6 +91,17 @@ patches:
               path: /spec/target/template/data/webui.conf
               value: |
                 WebUI\Username={{ .username }}
+      - op: add
+        path: /spec/patches/-
+        value:
+          target:
+            group: batch
+            kind: CronJob
+            name: sonarr-jellyfin
+          patch: |-
+            - op: add
+              path: /spec/suspend
+              value: true
 
   # Use docker compose SMB
   - target:
@@ -652,6 +663,8 @@ patches:
                     - key: smb-share-password
                       value: dev
                     - key: smb-share-username
+                      value: dev
+                    - key: sonarr-jellyfin-api-key
                       value: dev
                     - key: tailscale-auth-key
                       value: dev
