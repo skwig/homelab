@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 SONARR_URL = "http://sonarr.arr.svc.cluster.local:8989"
 PROWLARR_URL = "http://prowlarr.arr.svc.cluster.local:9696"
 SERIES_ROOT = "/downloads/Series"
-AUDIO_PROFILE_LANGUAGES = ("Slovak", "Czech")
+AUDIO_PROFILE_LANGUAGES = {"SK": "Slovak", "CZ": "Czech"}
 
 
 def request(base_url, key, method, path, body=None):
@@ -142,12 +142,12 @@ def configure_audio_profiles(sonarr):
     languages = {language["name"]: language["id"] for language in sonarr("GET", "/language")}
     profiles = {profile["name"]: profile for profile in sonarr("GET", "/qualityprofile")}
     base = profiles.get("HD-1080p")
-    if base is None or not set(AUDIO_PROFILE_LANGUAGES) <= languages.keys():
+    if base is None or not set(AUDIO_PROFILE_LANGUAGES.values()) <= languages.keys():
         raise RuntimeError("Sonarr is missing HD-1080p or a configured audio language")
 
     formats = {item["name"]: item for item in sonarr("GET", "/customformat")}
-    for language in AUDIO_PROFILE_LANGUAGES:
-        name = f"{language} Audio"
+    for label, language in AUDIO_PROFILE_LANGUAGES.items():
+        name = f"{label} Audio"
         condition = {
             "name": language,
             "implementation": "LanguageSpecification",
@@ -169,9 +169,9 @@ def configure_audio_profiles(sonarr):
 
     # Sonarr requires every custom format to appear in each profile.
     formats = sonarr("GET", "/customformat")
-    for language in AUDIO_PROFILE_LANGUAGES:
-        audio_format = f"{language} Audio"
-        name = f"HD-1080p ({audio_format})"
+    for label in AUDIO_PROFILE_LANGUAGES:
+        audio_format = f"{label} Audio"
+        name = f"HD-1080p ({label})"
         settings = {key: value for key, value in base.items() if key not in {"id", "formatItems"}}
         settings.update(name=name, minFormatScore=100, cutoffFormatScore=100)
         scores = [
