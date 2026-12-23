@@ -15,3 +15,8 @@ PROWLARR_CONFIG_PATH = Path("/prowlarr/config.xml")
 JELLYFIN_HOST = "jellyfin.jellyfin.svc.cluster.local"
 JELLYFIN_PORT = 8096
 SERIES_ROOT = "/downloads/Series"
+
+# Homelab preferences
+JELLYFIN_OWNER = "root"
+SERIES_REQUESTER = "skwig"
+AUDIO_PROFILE_LANGUAGES = {"SK": "Slovak", "CZ": "Czech"}

@@ -6,10 +6,15 @@ from functools import partial
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from arr_config import JELLYFIN_HOST, JELLYFIN_PORT, SERIES_ROOT, SONARR_CONFIG_PATH, SONARR_PROFILE, SONARR_URL
-
-
-AUDIO_PROFILE_LANGUAGES = {"SK": "Slovak", "CZ": "Czech"}
+from arr_config import (
+    AUDIO_PROFILE_LANGUAGES,
+    JELLYFIN_HOST,
+    JELLYFIN_PORT,
+    SERIES_ROOT,
+    SONARR_CONFIG_PATH,
+    SONARR_PROFILE,
+    SONARR_URL,
+)
 
 
 def request(base_url, key, method, path, body=None):

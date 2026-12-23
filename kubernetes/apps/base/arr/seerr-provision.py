@@ -9,7 +9,9 @@ from urllib.request import Request, urlopen
 
 from arr_config import (
     JELLYFIN_HOST,
+    JELLYFIN_OWNER,
     JELLYFIN_PORT,
+    SERIES_REQUESTER,
     SERIES_ROOT,
     SONARR_CONFIG_PATH,
     SONARR_HOST,
@@ -19,11 +21,9 @@ from arr_config import (
 
 
 SEERR_URL = "http://seerr.arr.svc.cluster.local:5055/api/v1"
-JELLYFIN_OWNER = "root"
 JELLYFIN_PUBLIC_URL = "https://jellyfin.skwig.party"
 JELLYFIN_LIBRARY = "Shows"
 JELLYFIN_TRANSPORT = {"port": JELLYFIN_PORT, "useSsl": False, "urlBase": ""}
-SERIES_REQUESTER = "skwig"
 SONARR_NAME = "Sonarr"
 
 # Seerr's permission flags.
@@ -61,13 +61,15 @@ def seerr_api_key(config):
 
 def check_owner(api, key):
     owner = api("GET", "/user/1", key=key)
-    if (owner.get("jellyfinUsername") or "").casefold() != JELLYFIN_OWNER or not owner["permissions"] & ADMIN:
+    username = (owner.get("jellyfinUsername") or "").casefold()
+    if username != JELLYFIN_OWNER.casefold() or not owner["permissions"] & ADMIN:
         raise RuntimeError("Seerr's configured owner is missing its administrator access")
 
 
 def grant_series_requests(api, key):
     users = api("GET", "/settings/jellyfin/users", key=key)
-    matches = [user for user in users if user["username"].casefold() == SERIES_REQUESTER]
+    requester_name = SERIES_REQUESTER.casefold()
+    matches = [user for user in users if user["username"].casefold() == requester_name]
     if len(matches) != 1:
         raise RuntimeError("Could not identify the configured Jellyfin requester")
 
