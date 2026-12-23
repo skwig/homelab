@@ -30,18 +30,32 @@ def configure_provider(api, path, name, implementation, contract, settings, **op
     matches = [item for item in api("GET", path) if item["name"] == name]
     if len(matches) > 1 or (matches and matches[0]["implementation"] != implementation):
         raise RuntimeError(f"Conflicting {name} entries at {path}")
-    resource = matches[0] if matches else {
-        "name": name,
-        "implementation": implementation,
-        "configContract": contract,
-        "tags": [],
-    }
+    if matches:
+        resource = matches[0]
+    else:
+        template = next((
+            item for item in api("GET", f"{path}/schema")
+            if item["implementation"] == implementation and item["configContract"] == contract
+        ), None)
+        if template is None:
+            raise RuntimeError(f"Radarr does not provide the {name} schema at {path}")
+        resource = template | {"name": name}
 
     fields = {field["name"]: field for field in resource.get("fields", [])}
-    if matches and all(fields.get(name, {}).get("value") == value for name, value in settings.items()):
-        if all(resource.get(name) == value for name, value in options.items()):
+    masked_key = fields.get("apiKey", {}).get("value") == "********"
+    if matches and all(resource.get(key) == value for key, value in options.items()) and all(
+        fields.get(key, {}).get("value") == value
+        for key, value in settings.items() if not (masked_key and key == "apiKey")
+    ):
+        if not masked_key:
             return
-    fields.update({name: {"name": name, "value": value} for name, value in settings.items()})
+        # The test endpoint uses the saved secret when the field is masked.
+        try:
+            api("POST", f"{path}/test", resource)
+            return
+        except RuntimeError:
+            pass  # Try the current key if the saved one no longer works.
+    fields.update({key: {"name": key, "value": value} for key, value in settings.items()})
     resource["fields"] = list(fields.values())
     resource.update(options)
     if matches:

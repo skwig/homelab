@@ -102,20 +102,63 @@ def selected_libraries(libraries):
     return shows, movies
 
 
-def configure_jellyfin(api, key, jellyfin):
-    if jellyfin.get("externalHostname") != JELLYFIN_PUBLIC_URL:
-        api("POST", "/settings/jellyfin", {"externalHostname": JELLYFIN_PUBLIC_URL}, key=key)
+def discover_jellyfin_libraries(key):
+    call = Request(
+        f"http://{JELLYFIN_HOST}:{JELLYFIN_PORT}/Library/MediaFolders",
+        headers={
+            "Authorization": 'MediaBrowser Client="ARR", Device="ARR", '
+            f'DeviceId="arr-provision", Version="1", Token="{key}"',
+        },
+    )
+    try:
+        with urlopen(call, timeout=30) as response:
+            folders = json.load(response)["Items"]
+    except HTTPError as error:
+        raise RuntimeError(f"Could not list Jellyfin libraries: HTTP {error.code}") from None
+    except (URLError, TimeoutError):
+        raise RuntimeError("Could not reach Jellyfin to list its libraries") from None
 
-    libraries = api("GET", "/settings/jellyfin/library", key=key)
+    excluded = {"music", "books", "musicvideos", "homevideos", "boxsets"}
+    return [
+        {
+            "id": folder["Id"],
+            "name": folder["Name"],
+            "type": "movie" if folder.get("CollectionType") == "movies" else "show",
+        }
+        for folder in folders
+        if folder["Type"] == "CollectionFolder" and folder.get("CollectionType") not in excluded
+    ]
+
+
+def configure_jellyfin(api, key, jellyfin):
+    cached = api("GET", "/settings/jellyfin/library", key=key)
+    libraries = cached
     shows, movies = selected_libraries(libraries)
-    if not shows or not movies:
-        libraries = api("POST", "/settings/jellyfin/library/sync", key=key)
+    refresh = not shows or not movies
+    if refresh:
+        # Seerr's sync endpoint writes its replacement list before it can be checked.
+        libraries = discover_jellyfin_libraries(jellyfin["apiKey"])
         shows, movies = selected_libraries(libraries)
     if len(shows) != 1:
         raise RuntimeError(f"Could not identify one Jellyfin TV library named {JELLYFIN_LIBRARY}")
     if len(movies) != 1:
         raise RuntimeError("Could not identify a unique Jellyfin movie library")
     enabled_ids = {shows[0]["id"], movies[0]["id"]}
+
+    settings = {}
+    if jellyfin.get("externalHostname") != JELLYFIN_PUBLIC_URL:
+        settings["externalHostname"] = JELLYFIN_PUBLIC_URL
+    if refresh:
+        existing = {library["id"]: library for library in cached}
+        settings["libraries"] = [
+            existing.get(library["id"], {}) | library | {"enabled": library["id"] in enabled_ids}
+            for library in libraries
+        ]
+    if settings:
+        api("POST", "/settings/jellyfin", settings, key=key)
+    if refresh:
+        return
+
     for library in libraries:
         enabled = library["id"] in enabled_ids
         if library["enabled"] != enabled:
