@@ -26,12 +26,7 @@ spec:
             runAsUser: 1000
             runAsGroup: 1000
             allowPrivilegeEscalation: false
-          command:
-            - /bin/sh
-            - -ec
-            - |
-              mkdir -p /downloads/Series
-              exec python /scripts/arr-auth.py /config/config.xml
+          command: ["python", "/scripts/sonarr-init.py"]
           volumeMounts:
             - name: config
               mountPath: /config
@@ -86,4 +81,4 @@ spec:
             claimName: qbittorrent-downloads
         - name: scripts
           configMap:
-            name: arr-auth-script
+            name: sonarr-init-script

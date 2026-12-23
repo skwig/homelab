@@ -115,15 +115,6 @@ patches:
         value:
           patch: |-
             $patch: delete
-            apiVersion: batch/v1
-            kind: Job
-            metadata:
-              name: seerr-bootstrap
-      - op: add
-        path: /spec/patches/-
-        value:
-          patch: |-
-            $patch: delete
             apiVersion: external-secrets.io/v1
             kind: ExternalSecret
             metadata:

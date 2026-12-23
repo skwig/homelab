@@ -26,7 +26,7 @@ spec:
             runAsUser: 1000
             runAsGroup: 1000
             allowPrivilegeEscalation: false
-          command: ["python", "/scripts/arr-auth.py", "/config/config.xml"]
+          command: ["python", "/scripts/prowlarr-init.py"]
           volumeMounts:
             - name: config
               mountPath: /config
@@ -74,4 +74,4 @@ spec:
             claimName: prowlarr-config
         - name: scripts
           configMap:
-            name: arr-auth-script
+            name: prowlarr-init-script

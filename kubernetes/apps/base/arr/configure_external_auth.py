@@ -1,19 +1,19 @@
 import os
-import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
-path = Path(sys.argv[1])
-config = ET.parse(path).getroot() if path.exists() else ET.Element("Config")
-if config.tag != "Config":
-    sys.exit("Unexpected app config XML root")
+def configure_external_auth(path):
+    config = ET.parse(path).getroot() if path.exists() else ET.Element("Config")
+    if config.tag != "Config":
+        raise SystemExit("Unexpected app config XML root")
 
-method = config.find("AuthenticationMethod")
-if method is None:
-    method = ET.SubElement(config, "AuthenticationMethod")
-if method.text != "External":
+    method = config.find("AuthenticationMethod")
+    if method is None:
+        method = ET.SubElement(config, "AuthenticationMethod")
+    if method.text == "External":
+        return
     method.text = "External"
     with NamedTemporaryFile(dir=path.parent, delete=False) as output:
         temp = Path(output.name)
