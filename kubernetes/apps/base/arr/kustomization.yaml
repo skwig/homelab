@@ -22,18 +22,22 @@ resources:
   - seerr-ingress.yaml
   - seerr-pvc.yaml
   - seerr-bootstrap-secret.yaml
-  - seerr-bootstrap-job.yaml
 
 configMapGenerator:
   - name: qbittorrent-config
     files:
       - qBittorrent.conf
-  - name: arr-auth-script
+      - qbittorrent-init.sh
+  - name: sonarr-init-script
     files:
-      - arr-auth.py
+      - sonarr-init.py
+      - arr_config.py
+  - name: prowlarr-init-script
+    files:
+      - prowlarr-init.py
   - name: arr-provision-script
     files:
-      - arr-provision.py
-  - name: seerr-bootstrap-script
-    files:
-      - seerr-bootstrap.py
+      - arr_config.py
+      - sonarr-provision.py
+      - prowlarr-provision.py
+      - seerr-provision.py

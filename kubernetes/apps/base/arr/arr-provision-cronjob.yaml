@@ -10,7 +10,7 @@ spec:
   failedJobsHistoryLimit: 2
   jobTemplate:
     spec:
-      activeDeadlineSeconds: 180
+      activeDeadlineSeconds: 420
       backoffLimit: 2
       template:
         spec:
@@ -23,17 +23,15 @@ spec:
             fsGroup: 1000
             seccompProfile:
               type: RuntimeDefault
-          containers:
-            - name: provision
+          initContainers:
+            - name: sonarr-provision
               image: python:3.14-alpine
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:
                   drop:
                     - ALL
-              command:
-                - python
-                - /scripts/arr-provision.py
+              command: ["python", "/scripts/sonarr-provision.py"]
               env:
                 - name: JELLYFIN_API_KEY
                   valueFrom:
@@ -52,11 +50,52 @@ spec:
                 - name: sonarr-config
                   mountPath: /sonarr
                   readOnly: true
+            - name: prowlarr-provision
+              image: python:3.14-alpine
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              command: ["python", "/scripts/prowlarr-provision.py"]
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: sonarr-config
+                  mountPath: /sonarr
+                  readOnly: true
                 - name: prowlarr-config
                   mountPath: /prowlarr
                   readOnly: true
                 - name: credentials
                   mountPath: /credentials
+                  readOnly: true
+          containers:
+            - name: seerr-provision
+              image: python:3.14-alpine
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              command: ["python", "/scripts/seerr-provision.py"]
+              env:
+                - name: JELLYFIN_ROOT_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: seerr-bootstrap
+                      key: jellyfinRootPassword
+                      optional: true
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: sonarr-config
+                  mountPath: /sonarr
+                  readOnly: true
+                - name: seerr-config
+                  mountPath: /seerr
                   readOnly: true
           volumes:
             - name: scripts
@@ -69,6 +108,10 @@ spec:
             - name: prowlarr-config
               persistentVolumeClaim:
                 claimName: prowlarr-config
+                readOnly: true
+            - name: seerr-config
+              persistentVolumeClaim:
+                claimName: seerr-config
                 readOnly: true
             - name: credentials
               secret:
