@@ -49,7 +49,7 @@ The state directory is `$XDG_CACHE_HOME/homelab-dev`.
 
 ## Cluster secrets
 
-**Key Vault:** `skwig-homelab-kv-euw-prd`. Inventory follows the production manifests. Reuse existing credentials when restoring a service that still expects them.
+**Key Vault:** `skwig-homelab-kv-euw-prd`. Inventory follows the production manifests.
 
 | Key Vault name | Source | Notes |
 | --- | --- | --- |
