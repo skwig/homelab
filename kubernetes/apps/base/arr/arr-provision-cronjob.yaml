@@ -10,7 +10,7 @@ spec:
   failedJobsHistoryLimit: 2
   jobTemplate:
     spec:
-      activeDeadlineSeconds: 420
+      activeDeadlineSeconds: 540
       backoffLimit: 2
       template:
         spec:
@@ -50,6 +50,32 @@ spec:
                 - name: sonarr-config
                   mountPath: /sonarr
                   readOnly: true
+            - name: radarr-provision
+              image: python:3.14-alpine
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              command: ["python", "/scripts/radarr-provision.py"]
+              env:
+                - name: JELLYFIN_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: sonarr-jellyfin
+                      key: apiKey
+                - name: QBITTORRENT_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: arr-provision
+                      key: qbittorrentApiKey
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: radarr-config
+                  mountPath: /radarr
+                  readOnly: true
             - name: prowlarr-provision
               image: python:3.14-alpine
               securityContext:
@@ -64,6 +90,9 @@ spec:
                   readOnly: true
                 - name: sonarr-config
                   mountPath: /sonarr
+                  readOnly: true
+                - name: radarr-config
+                  mountPath: /radarr
                   readOnly: true
                 - name: prowlarr-config
                   mountPath: /prowlarr
@@ -94,6 +123,9 @@ spec:
                 - name: sonarr-config
                   mountPath: /sonarr
                   readOnly: true
+                - name: radarr-config
+                  mountPath: /radarr
+                  readOnly: true
                 - name: seerr-config
                   mountPath: /seerr
                   readOnly: true
@@ -108,6 +140,10 @@ spec:
             - name: prowlarr-config
               persistentVolumeClaim:
                 claimName: prowlarr-config
+                readOnly: true
+            - name: radarr-config
+              persistentVolumeClaim:
+                claimName: radarr-config
                 readOnly: true
             - name: seerr-config
               persistentVolumeClaim:

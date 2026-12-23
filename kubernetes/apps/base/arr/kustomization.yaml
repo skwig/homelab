@@ -12,6 +12,9 @@ resources:
   - sonarr-service.yaml
   - sonarr-pvc.yaml
   - sonarr-jellyfin-secret.yaml
+  - radarr-deployment.yaml
+  - radarr-service.yaml
+  - radarr-pvc.yaml
   - arr-provision-cronjob.yaml
   - arr-provision-secret.yaml
   - prowlarr-deployment.yaml
@@ -35,9 +38,14 @@ configMapGenerator:
   - name: prowlarr-init-script
     files:
       - prowlarr-init.py
+  - name: radarr-init-script
+    files:
+      - radarr-init.py
+      - arr_config.py
   - name: arr-provision-script
     files:
       - arr_config.py
       - sonarr-provision.py
+      - radarr-provision.py
       - prowlarr-provision.py
       - seerr-provision.py
