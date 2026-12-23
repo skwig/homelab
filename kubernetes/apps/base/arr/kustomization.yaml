@@ -31,16 +31,13 @@ configMapGenerator:
   - name: sonarr-init-script
     files:
       - sonarr-init.py
-      - configure_external_auth.py
       - arr_config.py
   - name: prowlarr-init-script
     files:
       - prowlarr-init.py
-      - configure_external_auth.py
   - name: arr-provision-script
     files:
       - arr_config.py
-      - servarr.py
       - sonarr-provision.py
       - prowlarr-provision.py
       - seerr-provision.py

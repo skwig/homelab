@@ -16,7 +16,6 @@ from arr_config import (
     SONARR_PORT,
     SONARR_PROFILE,
 )
-from servarr import api_key
 
 
 SEERR_URL = "http://seerr.arr.svc.cluster.local:5055/api/v1"
@@ -150,7 +149,9 @@ def configure_sonarr(api, seerr_key, sonarr_key):
 
 def provision(api, seerr_config, sonarr_config, get_password):
     status = api("GET", "/settings/public")
-    sonarr_key = api_key(sonarr_config)
+    sonarr_key = ET.parse(sonarr_config).findtext("ApiKey")
+    if not sonarr_key:
+        raise RuntimeError(f"No API key in {sonarr_config}")
     if not status["initialized"] and status["mediaServerType"] == 4:  # Unconfigured
         password = get_password()
         if not password:

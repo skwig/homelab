@@ -3,9 +3,79 @@ import sys
 import xml.etree.ElementTree as ET
 from functools import partial
 from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 from arr_config import PROWLARR_CONFIG_PATH, PROWLARR_URL, SONARR_CONFIG_PATH, SONARR_URL
-from servarr import api_key, configure_provider, request, save_provider, set_fields
+
+
+def request(base_url, key, method, path, body=None):
+    call = Request(
+        base_url + path,
+        data=json.dumps(body).encode() if body is not None else None,
+        headers={"X-Api-Key": key, "Content-Type": "application/json"},
+        method=method,
+    )
+    try:
+        with urlopen(call, timeout=30) as response:
+            data = response.read()
+    except HTTPError as error:
+        raise RuntimeError(f"{method} {base_url}{path}: HTTP {error.code}") from None
+    except (URLError, TimeoutError):
+        raise RuntimeError(f"{method} {base_url}{path}: connection failed") from None
+    return json.loads(data) if data else None
+
+
+def api_key(path):
+    value = ET.parse(path).findtext("ApiKey")
+    if not value:
+        raise RuntimeError(f"No API key in {path}")
+    return value
+
+
+def set_fields(resource, settings):
+    fields = {field["name"]: field for field in resource.get("fields", [])}
+    fields.update({name: {"name": name, "value": value} for name, value in settings.items()})
+    resource["fields"] = list(fields.values())
+
+
+def save_provider(api, path, resource):
+    # Prowlarr validates enabled providers before saving them.
+    if resource_id := resource.get("id"):
+        api("PUT", f"{path}/{resource_id}", resource)
+    else:
+        api("POST", path, resource)
+
+
+def configure_sonarr(prowlarr, sonarr_key):
+    path = "/applications"
+    matches = [item for item in prowlarr("GET", path) if item["name"] == "Sonarr"]
+    if len(matches) > 1 or (matches and matches[0]["implementation"] != "Sonarr"):
+        raise RuntimeError(f"Conflicting Sonarr entries at {path}")
+    resource = matches[0] if matches else {
+        "name": "Sonarr",
+        "implementation": "Sonarr",
+        "configContract": "SonarrSettings",
+        "tags": [],
+    }
+
+    settings = {"baseUrl": SONARR_URL, "prowlarrUrl": PROWLARR_URL, "apiKey": sonarr_key}
+    fields = {field["name"]: field.get("value") for field in resource.get("fields", [])}
+    masked_key = fields.get("apiKey") == "********"
+    if matches and resource.get("syncLevel") == "fullSync" and all(
+        fields.get(name) == value for name, value in settings.items() if not (masked_key and name == "apiKey")
+    ):
+        if not masked_key:
+            return
+        # Prowlarr interprets the masked field as its saved key.
+        try:
+            prowlarr("POST", f"{path}/test", resource)
+            return
+        except RuntimeError:
+            pass  # Try the current key; Prowlarr validates it before replacing the old one.
+    set_fields(resource, settings)
+    resource["syncLevel"] = "fullSync"
+    save_provider(prowlarr, path, resource)
 
 
 def read_indexers(raw):
@@ -102,11 +172,7 @@ def main():
     entries = read_indexers(Path("/credentials/indexers.json").read_text())
     sonarr_key = api_key(SONARR_CONFIG_PATH)
     prowlarr = partial(request, PROWLARR_URL + "/api/v1", api_key(PROWLARR_CONFIG_PATH))
-    configure_provider(
-        prowlarr, "/applications", "Sonarr", "Sonarr", "SonarrSettings",
-        {"baseUrl": SONARR_URL, "prowlarrUrl": PROWLARR_URL, "apiKey": sonarr_key},
-        syncLevel="fullSync", check_saved_key=True,
-    )
+    configure_sonarr(prowlarr, sonarr_key)
     configure_indexers(prowlarr, entries)
     print("Prowlarr configuration is current")
 
