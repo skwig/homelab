@@ -6,7 +6,14 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from arr_config import PROWLARR_CONFIG_PATH, PROWLARR_URL, SONARR_CONFIG_PATH, SONARR_URL
+from arr_config import (
+    PROWLARR_CONFIG_PATH,
+    PROWLARR_URL,
+    RADARR_CONFIG_PATH,
+    RADARR_URL,
+    SONARR_CONFIG_PATH,
+    SONARR_URL,
+)
 
 
 def request(base_url, key, method, path, body=None):
@@ -47,19 +54,19 @@ def save_provider(api, path, resource):
         api("POST", path, resource)
 
 
-def configure_sonarr(prowlarr, sonarr_key):
+def configure_application(prowlarr, name, url, key):
     path = "/applications"
-    matches = [item for item in prowlarr("GET", path) if item["name"] == "Sonarr"]
-    if len(matches) > 1 or (matches and matches[0]["implementation"] != "Sonarr"):
-        raise RuntimeError(f"Conflicting Sonarr entries at {path}")
+    matches = [item for item in prowlarr("GET", path) if item["name"] == name]
+    if len(matches) > 1 or (matches and matches[0]["implementation"] != name):
+        raise RuntimeError(f"Conflicting {name} entries at {path}")
     resource = matches[0] if matches else {
-        "name": "Sonarr",
-        "implementation": "Sonarr",
-        "configContract": "SonarrSettings",
+        "name": name,
+        "implementation": name,
+        "configContract": f"{name}Settings",
         "tags": [],
     }
 
-    settings = {"baseUrl": SONARR_URL, "prowlarrUrl": PROWLARR_URL, "apiKey": sonarr_key}
+    settings = {"baseUrl": url, "prowlarrUrl": PROWLARR_URL, "apiKey": key}
     fields = {field["name"]: field.get("value") for field in resource.get("fields", [])}
     masked_key = fields.get("apiKey") == "********"
     if matches and resource.get("syncLevel") == "fullSync" and all(
@@ -171,8 +178,10 @@ def configure_indexers(prowlarr, entries):
 def main():
     entries = read_indexers(Path("/credentials/indexers.json").read_text())
     sonarr_key = api_key(SONARR_CONFIG_PATH)
+    radarr_key = api_key(RADARR_CONFIG_PATH)
     prowlarr = partial(request, PROWLARR_URL + "/api/v1", api_key(PROWLARR_CONFIG_PATH))
-    configure_sonarr(prowlarr, sonarr_key)
+    configure_application(prowlarr, "Sonarr", SONARR_URL, sonarr_key)
+    configure_application(prowlarr, "Radarr", RADARR_URL, radarr_key)
     configure_indexers(prowlarr, entries)
     print("Prowlarr configuration is current")
 
