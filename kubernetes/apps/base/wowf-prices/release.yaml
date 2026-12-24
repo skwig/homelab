@@ -33,6 +33,17 @@ spec:
     remediation:
       retries: 1
       remediateLastFailure: true
+  # Temporarily pause both workloads while investigating node resource pressure.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: wowf-prices-(webapp|price-archive)
+            patch: |
+              - op: replace
+                path: /spec/replicas
+                value: 0
   values:
     webapp:
       replicaCount: 1
