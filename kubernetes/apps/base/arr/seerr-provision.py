@@ -34,6 +34,7 @@ JELLYFIN_TRANSPORT = {"port": JELLYFIN_PORT, "useSsl": False, "urlBase": ""}
 ADMIN = 2
 AUTO_APPROVE_MOVIE = 256
 AUTO_APPROVE_SERIES = 512
+REQUEST_ADVANCED = 8192
 REQUEST_MOVIE = 262144
 REQUEST_SERIES = 524288
 
@@ -90,7 +91,7 @@ def grant_requests(api, key):
     if requester is None or requester["id"] == 1:
         raise RuntimeError("Could not resolve the imported requester without changing the owner")
 
-    permissions = REQUEST_SERIES | AUTO_APPROVE_SERIES | REQUEST_MOVIE | AUTO_APPROVE_MOVIE
+    permissions = REQUEST_SERIES | AUTO_APPROVE_SERIES | REQUEST_MOVIE | AUTO_APPROVE_MOVIE | REQUEST_ADVANCED
     if requester["permissions"] != permissions:
         api("POST", f'/user/{requester["id"]}/settings/permissions', {"permissions": permissions}, key=key)
     print("Movie and series request permissions are current")

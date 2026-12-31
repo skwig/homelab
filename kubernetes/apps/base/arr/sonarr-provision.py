@@ -6,8 +6,8 @@ from functools import partial
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from arr_audio_profiles import configure_audio_profiles, save_resource
 from arr_config import (
-    AUDIO_PROFILE_LANGUAGES,
     JELLYFIN_HOST,
     JELLYFIN_PORT,
     SERIES_ROOT,
@@ -34,14 +34,6 @@ def request(base_url, key, method, path, body=None):
     return json.loads(data) if data else None
 
 
-def save_provider(api, path, resource):
-    # Sonarr validates enabled providers before saving them.
-    if resource_id := resource.get("id"):
-        api("PUT", f"{path}/{resource_id}", resource)
-    else:
-        api("POST", path, resource)
-
-
 def configure_provider(api, path, name, implementation, contract, settings, **options):
     matches = [item for item in api("GET", path) if item["name"] == name]
     if len(matches) > 1 or (matches and matches[0]["implementation"] != implementation):
@@ -60,7 +52,7 @@ def configure_provider(api, path, name, implementation, contract, settings, **op
     fields.update({name: {"name": name, "value": value} for name, value in settings.items()})
     resource["fields"] = list(fields.values())
     resource.update(options)
-    save_provider(api, path, resource)
+    save_resource(api, path, resource)
 
 
 def configure_sonarr(sonarr, qbit_key, jellyfin_key):
@@ -107,69 +99,6 @@ def configure_sonarr(sonarr, qbit_key, jellyfin_key):
     )
 
 
-def matching_audio_format(resource, condition):
-    if not resource or resource["includeCustomFormatWhenRenaming"] or len(resource["specifications"]) != 1:
-        return False
-    saved = resource["specifications"][0]
-    return (
-        all(saved[key] == value for key, value in condition.items() if key != "fields")
-        and {field["name"]: field["value"] for field in saved["fields"]}
-        == {field["name"]: field["value"] for field in condition["fields"]}
-    )
-
-
-def configure_audio_profiles(sonarr):
-    if not AUDIO_PROFILE_LANGUAGES:
-        return
-    languages = {language["name"]: language["id"] for language in sonarr("GET", "/language")}
-    profiles = {profile["name"]: profile for profile in sonarr("GET", "/qualityprofile")}
-    base = profiles.get(SONARR_PROFILE)
-    if base is None or not set(AUDIO_PROFILE_LANGUAGES.values()) <= languages.keys():
-        raise RuntimeError(f"Sonarr is missing {SONARR_PROFILE} or a configured audio language")
-
-    formats = {item["name"]: item for item in sonarr("GET", "/customformat")}
-    for label, language in AUDIO_PROFILE_LANGUAGES.items():
-        name = f"{label} Audio"
-        condition = {
-            "name": language,
-            "implementation": "LanguageSpecification",
-            "negate": False,
-            "required": True,
-            "fields": [
-                {"name": "value", "value": languages[language]},
-                {"name": "exceptLanguage", "value": False},
-            ],
-        }
-        existing = formats.get(name)
-        if not matching_audio_format(existing, condition):
-            resource = (existing or {}) | {
-                "name": name,
-                "includeCustomFormatWhenRenaming": False,
-                "specifications": [condition],
-            }
-            save_provider(sonarr, "/customformat", resource)
-
-    # Sonarr requires every custom format to appear in each profile.
-    formats = sonarr("GET", "/customformat")
-    for label in AUDIO_PROFILE_LANGUAGES:
-        audio_format = f"{label} Audio"
-        name = f"{SONARR_PROFILE} ({label})"
-        settings = {key: value for key, value in base.items() if key not in {"id", "formatItems"}}
-        settings.update(name=name, minFormatScore=100, cutoffFormatScore=100)
-        scores = [
-            {"format": item["id"], "name": item["name"], "score": 100 if item["name"] == audio_format else 0}
-            for item in formats
-        ]
-        existing = profiles.get(name)
-        if existing and all(existing.get(key) == value for key, value in settings.items()) and (
-            {item["format"]: item["score"] for item in existing["formatItems"]}
-            == {item["format"]: item["score"] for item in scores}
-        ):
-            continue
-        resource = (existing or {}) | settings | {"formatItems": scores}
-        save_provider(sonarr, "/qualityprofile", resource)
-
-
 def main():
     qbit_key = os.environ["QBITTORRENT_API_KEY"].strip()
     jellyfin_key = os.environ["JELLYFIN_API_KEY"].strip()
@@ -180,7 +109,7 @@ def main():
         raise RuntimeError(f"No API key in {SONARR_CONFIG_PATH}")
     sonarr = partial(request, SONARR_URL + "/api/v3", key)
     configure_sonarr(sonarr, qbit_key, jellyfin_key)
-    configure_audio_profiles(sonarr)
+    configure_audio_profiles(sonarr, "Sonarr", SONARR_PROFILE)
     print("Sonarr configuration is current")
 
 

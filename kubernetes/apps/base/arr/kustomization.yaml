@@ -45,6 +45,7 @@ configMapGenerator:
   - name: arr-provision-script
     files:
       - arr_config.py
+      - arr_audio_profiles.py
       - sonarr-provision.py
       - radarr-provision.py
       - prowlarr-provision.py
