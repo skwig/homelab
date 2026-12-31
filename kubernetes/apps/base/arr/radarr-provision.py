@@ -6,7 +6,8 @@ from functools import partial
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from arr_config import JELLYFIN_HOST, JELLYFIN_PORT, MOVIES_ROOT, RADARR_CONFIG_PATH, RADARR_URL
+from arr_audio_profiles import configure_audio_profiles
+from arr_config import JELLYFIN_HOST, JELLYFIN_PORT, MOVIES_ROOT, RADARR_CONFIG_PATH, RADARR_PROFILE, RADARR_URL
 
 
 def request(key, method, path, body=None):
@@ -116,7 +117,9 @@ def main():
     key = ET.parse(RADARR_CONFIG_PATH).findtext("ApiKey")
     if not key:
         raise RuntimeError(f"No API key in {RADARR_CONFIG_PATH}")
-    configure_radarr(partial(request, key), qbit_key, jellyfin_key)
+    radarr = partial(request, key)
+    configure_radarr(radarr, qbit_key, jellyfin_key)
+    configure_audio_profiles(radarr, "Radarr", RADARR_PROFILE, allow_any_language=True)
     print("Radarr configuration is current")
 
 
