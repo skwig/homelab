@@ -102,6 +102,10 @@ def read_indexers(raw):
             or "definitionFile" in entry["fields"]
         ):
             raise RuntimeError("An indexer entry has missing or invalid fields")
+        if "priority" in entry:
+            priority = entry["priority"]
+            if type(priority) is not int or not 1 <= priority <= 50:
+                raise RuntimeError("An indexer priority must be an integer from 1 to 50")
         selector_keys = entry.keys() & {"definition", "implementation"}
         if len(selector_keys) != 1:
             raise RuntimeError("An indexer entry must set exactly one of definition or implementation")
@@ -165,13 +169,16 @@ def configure_indexers(prowlarr, entries):
         fields = {field["name"]: field.get("value") for field in resource["fields"]}
         if not entry["fields"].keys() <= fields.keys():
             raise RuntimeError(f"Unknown indexer settings at entry {position}")
+        settings = {"name": entry["name"], "enable": entry["enabled"]}
+        if "priority" in entry:
+            settings["priority"] = entry["priority"]
         if (
-            matches and resource["name"] == entry["name"] and resource["enable"] == entry["enabled"]
+            matches and all(resource.get(name) == value for name, value in settings.items())
             and all(fields[name] == value for name, value in entry["fields"].items())
         ):
             continue
         set_fields(resource, entry["fields"])
-        resource.update(name=entry["name"], enable=entry["enabled"])
+        resource.update(settings)
         save_provider(prowlarr, "/indexer", resource)
 
 
