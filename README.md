@@ -106,6 +106,8 @@ The state directory is `$XDG_CACHE_HOME/homelab-dev`.
 
 ### `prowlarr-indexers`
 
+`priority` is optional (1–50; lower numbers rank higher).
+
 Example with placeholders:
 
 ```json
@@ -115,6 +117,7 @@ Example with placeholders:
       "name": "Example Cardigann indexer",
       "enabled": false,
       "definition": "replace-with-definition-id",
+      "priority": 25,
       "fields": {
         "username": "replace-with-username",
         "password": "replace-with-password"
